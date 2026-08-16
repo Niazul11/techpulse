@@ -1,137 +1,223 @@
-# TECHPULSE
+<div align="center">
 
-A modern, responsive electronics e-commerce application focused on accurate product information, multi-variant hardware configurations, and buyer-friendly shopping flows.
+# ⚡ TECHPULSE
 
-## Overview
+### Premium Electronics E-Commerce Platform
 
-This project is a full-featured consumer electronics storefront designed to provide a transparent, reliable online shopping experience for tech hardware. It demonstrates end-to-end e-commerce workflows with a strong focus on technical specification accuracy, multi-tier product variant management (RAM, storage, and regional distribution editions), category-aware specification comparison, and regional checkout logistics with Bangladeshi Taka (BDT) pricing and delivery zone calculations.
+A modern, Firebase-powered electronics storefront for exploring products, comparing specifications, managing phone variants, and completing a seamless shopping flow.
 
-The codebase is built with modern React and TypeScript, architected for client-side resilience with optional Firebase integration for persistent user accounts, orders, reviews, and cloud catalog management.
+<br />
 
-## Features
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_Site-2563EB?style=for-the-badge)](https://techpulse-sooty.vercel.app)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth_%26_Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel)](https://vercel.com/)
 
-### Product Catalog, Search, and Filtering
-- Search products in real time across titles, brands, model numbers, and technical specifications.
-- Filter catalog items dynamically by category, brand, price range, in-stock availability, and regional edition.
-- Sort catalog by popularity, rating, new arrivals, and price (low-to-high / high-to-low).
-- Quick category navigation with category chips for instant filtering.
+<br />
 
-### Product Details and Image Gallery
-- Dedicated product view modal with high-resolution image gallery and thumbnail navigation.
-- Comprehensive technical specification sheets customized per hardware category (smartphones, laptops, GPUs, monitors, audio, wearables, and accessories).
-- Real-time stock status, model numbers, warranty terms, and original/discounted price calculations.
+[Live Demo](https://techpulse-sooty.vercel.app) · [Features](#-key-features) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started)
 
-### Phone RAM/Storage and Regional Variant Selection
-- Transparent multi-dimensional variant switcher for smartphones.
-- Immediate UI updates for price, stock availability, specifications, and warranty when switching RAM/ROM configurations or regional editions (Global, Indian, Chinese).
-- Prevents customer confusion regarding regional warranty differences and network band variations.
+</div>
 
-### Cart, Wishlist, Checkout, and Order Flow
-- Slide-over cart drawer with quantity adjustments, line-item subtotals, free shipping threshold progress, and delivery zone selection.
-- Local and synchronized wishlist management with instant toggle controls.
-- Checkout flow supporting regional delivery tiers (Inside Dhaka and Outside Dhaka rates) with full address collection.
-- Payment method selection for Cash on Delivery (COD) and mobile financial services (bKash, Nagad, Rocket) with payment instructions.
-- Instant order confirmation modal with unique order reference codes and itemized breakdown.
+---
 
-### Category-Aware Product Comparison
-- Side-by-side comparison tray supporting up to three products simultaneously.
-- Specification alignment matrix comparing hardware attributes across relevant categories (display, CPU, GPU, memory, battery, camera, refresh rate, and warranty).
-- Category conflict detection alerting users when attempting to compare products from incompatible categories.
+<!--
+📸 SCREENSHOT SETUP
 
-### Authentication and User Profiles
-- Firebase Authentication integration supporting email/password sign-in, account registration, and guest exploration.
-- User profile management with stored delivery address defaults and order history tracking.
-- Client-side fallback state ensuring full catalog browsing, cart operations, and comparisons function seamlessly when offline or unauthenticated.
+1. Create: assets/screenshots/
+2. Upload your real TECHPULSE homepage screenshot as:
+   assets/screenshots/home.png
+3. Remove the comment markers around the block below.
 
-### Responsive Interface
-- Mobile-first responsive layout with sticky header navigation, touch-friendly filter sheets, and a dedicated mobile bottom navigation bar.
-- Desktop layout with expanded filter sidebars, multi-column product grids, and modal overlays.
+<p align="center">
+  <img src="./assets/screenshots/home.png" alt="TECHPULSE product catalog preview" width="100%" />
+</p>
+-->
 
-### Store Administration
-- Admin dashboard interface for store managers to add new products, update stock quantities, edit pricing, and adjust order fulfillment statuses.
-- Catalog synchronization utility to seed structured product and category definitions to Cloud Firestore.
+## 📌 Overview
 
-## Product Variant Model
+TECHPULSE is a premium electronics e-commerce application designed around the product flows people actually need when buying technology online.
 
-Electronics—particularly smartphones and PC components—often feature distinct physical hardware configurations and sourcing regions under the same marketing title. 
+The platform brings together product discovery, technical specifications, phone RAM/storage and regional variants, category-aware comparison, cart management, checkout, authentication, wishlist persistence, and order tracking in one responsive experience.
 
-In this application:
-1. **Independent Product Records**: Each combination of RAM, storage capacity, and regional import variant (e.g., Global, Indian, Chinese) is maintained as an individual product record. This ensures distinct pricing, inventory quantities, warranty durations, and model numbers are tracked accurately without database ambiguity.
-2. **Unified UI Selection**: Products belonging to the same device family share a common `variantGroupId`. The frontend groups these sibling records dynamically, allowing the buyer to switch RAM, storage, and region directly from a single product card or detail view while transparently updating price and warranty indicators.
+The project is built as a portfolio-grade full-stack frontend application using React, TypeScript, Firebase Authentication, and Cloud Firestore.
 
-## Tech Stack
+---
 
-- **Core Framework**: React 19, TypeScript
-- **Build Tool**: Vite 6
-- **Styling**: Tailwind CSS v4
-- **Animation**: Motion (`motion/react`)
-- **Icons**: Lucide React
-- **Backend / Services**: Express 4 (Node.js runtime support), Google GenAI SDK
-- **Database & Auth (Client SDK)**: Firebase Web SDK v12 (Firestore, Firebase Authentication)
+## 🎯 Core Product Experience
 
-## Project Structure
+TECHPULSE focuses on clarity at the point of purchase:
+
+- 🔎 Find products through search, category browsing, filters, and sorting
+- 📱 Understand RAM, storage, warranty, stock, and regional phone variants
+- ⚖️ Compare similar products using category-specific technical specifications
+- 🛒 Manage cart items and complete a checkout flow
+- ❤️ Save products to a personal wishlist
+- 🔐 Create an account and keep shopping data connected through Firebase
+- 📦 Review order history and delivery information
+
+---
+
+## ✨ Key Features
+
+### 🛍️ Product Discovery
+
+- Real-time product search
+- Category navigation
+- Brand, price, stock, and specification filtering
+- Price, rating, popularity, and newest sorting
+- Featured and popular product sections
+- Responsive product grid for desktop and mobile
+
+### 📱 Smart Phone Variant Handling
+
+TECHPULSE models phone variants realistically.
+
+Each RAM/storage and regional combination can remain a separate catalog record because it may have a different:
+
+- Price
+- Stock availability
+- Warranty
+- Import region
+- Product information
+
+The UI groups compatible products by `variantGroupId`, allowing the user to select a valid version without leaving the product experience.
 
 ```text
-.
-├── firestore.rules               # Firestore access control and security rules
-├── firebase.json                 # Firebase deployment and rules configuration
-├── firebase-applet-config.json   # Firebase client connection configuration
-├── firebase-blueprint.json       # Database schema and index definitions
-├── index.html                    # Single-page application entry HTML
-├── metadata.json                 # Application configuration and capability flags
-├── package.json                  # NPM dependencies and run scripts
-├── tsconfig.json                 # TypeScript compiler configuration
-├── vite.config.ts                # Vite build and plugin configuration
-└── src
-    ├── App.tsx                   # Main application root and view controller
-    ├── main.tsx                  # React application entry point
-    ├── index.css                 # Global CSS and Tailwind CSS directives
-    ├── components/               # Reusable presentational and layout components
-    ├── context/                  # React contexts (Auth, Cart, Compare, Wishlist)
-    ├── data/                     # Structured product, category, and review datasets
-    ├── lib/                      # Firebase client initialization and utility modules
-    ├── services/                 # Firestore services (products, orders, reviews, wishlist)
-    ├── types/                    # TypeScript interfaces, types, and domain models
-    └── utils/                    # Formatting helpers (currency, dates, validation)
+Phone Model
+   ├── Global · 8GB / 256GB
+   ├── Global · 12GB / 512GB
+   └── Indian · 8GB / 256GB
 ```
 
-### Folder Purposes
-- `src/components/`: Modular UI elements including modals, drawers, cards, header, filters, and forms.
-- `src/context/`: State management providers for user sessions, shopping cart, comparison lists, and saved items.
-- `src/data/`: Baseline product catalog data covering smartphones, laptops, PC components, monitors, audio, and accessories.
-- `src/lib/`: Client SDK configurations and environment validation.
-- `src/services/`: Firestore database queries, real-time listeners, and document mutators.
-- `src/types/`: Domain-wide TypeScript type definitions for products, specifications, orders, and users.
-- `src/utils/`: Number formatting, currency formatting (BDT), and address helpers.
+### ⚖️ Category-Aware Comparison
 
-## Getting Started
+Compare up to **three products** from the same category.
+
+| Product Category | Comparison Fields |
+|---|---|
+| 📱 Smartphones | Version, RAM, Storage, Display, Chipset, Camera, Battery |
+| 💻 Laptops | CPU, GPU, RAM, Storage, Display, Weight |
+| 🖥️ Monitors | Size, Panel, Resolution, Refresh Rate, Ports |
+| 🎮 GPUs | VRAM, Architecture, Memory Type, Clock Speed, Power Draw |
+| 🎧 Audio | Connectivity, ANC, Battery, Water Resistance |
+
+Different-category comparisons are blocked to keep comparison meaningful.
+
+### 🛒 Cart, Wishlist & Checkout
+
+- Quantity-aware shopping cart
+- Delivery-zone selection
+- Checkout form with shipping information
+- Cash on Delivery and payment-method selection UI
+- Order confirmation experience
+- Personal wishlist persistence
+- Signed-in customer order history
+
+### 🔐 Firebase Integration
+
+- Email/password authentication
+- Guest browsing flow
+- Cloud Firestore product catalog
+- User profiles
+- Wishlist documents per user
+- Orders and reviews
+- Firestore security rules for user-owned data and admin-protected catalog changes
+
+### 📱 Responsive UX
+
+- Mobile-first responsive design
+- Touch-friendly navigation
+- Mobile bottom navigation
+- Desktop filter sidebar
+- Responsive product cards
+- Modal-based product details, cart, comparison, and checkout flows
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| ⚛️ Frontend | React 19 |
+| 🔷 Language | TypeScript |
+| ⚡ Build Tool | Vite 6 |
+| 🎨 Styling | Tailwind CSS |
+| ✨ UI Motion | Motion |
+| 🧩 Icons | Lucide React |
+| 🔐 Authentication | Firebase Authentication |
+| ☁️ Database | Cloud Firestore |
+| 🚀 Deployment | Vercel |
+
+---
+
+## 🏗️ Architecture
+
+```text
+src/
+├── components/          # Reusable UI, product, cart, checkout and modal components
+├── context/             # Auth, cart, wishlist and comparison state
+├── data/                # Initial product, category and review data
+├── lib/                 # Firebase initialization
+├── services/            # Firestore product, order, review and wishlist operations
+├── types/               # Shared TypeScript domain models
+├── utils/               # Currency and formatting utilities
+├── App.tsx              # Main application controller
+└── main.tsx             # React application entry point
+
+scripts/
+├── seedFirestore.ts     # Intentional one-time catalog seed
+└── verifyData.ts        # Firestore data verification
+
+firestore.rules          # Firestore access rules
+firebase.json            # Firebase configuration
+```
+
+---
+
+## ☁️ Firestore Data Model
+
+```text
+products
+categories
+users
+orders
+reviews
+users/{uid}/wishlist/{productId}
+```
+
+| Collection | Purpose |
+|---|---|
+| `products` | Product details, pricing, stock, images, variants, and specifications |
+| `categories` | Category names, slugs, descriptions, and navigation data |
+| `users` | Customer profile and account information |
+| `orders` | Customer checkout and order records |
+| `reviews` | Product reviews and ratings |
+| `users/{uid}/wishlist` | Private saved products for each user |
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v18.0.0 or higher recommended)
-- npm (v9.0.0 or higher)
+
+- Node.js 18 or newer
+- npm
+- Firebase project with Authentication and Cloud Firestore enabled
 
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd <repository-folder>
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Environment Configuration
-
-Create a local environment file based on `.env.example`:
-
 ```bash
-cp .env.example .env
+git clone <your-repository-url>
+cd techpulse
+npm install
 ```
 
-Define the client-side Firebase environment variables in `.env` if connecting to a live Firebase project:
+### Environment Setup
+
+Create a `.env` file in the project root:
 
 ```env
 VITE_FIREBASE_API_KEY=
@@ -140,102 +226,95 @@ VITE_FIREBASE_PROJECT_ID=
 VITE_FIREBASE_STORAGE_BUCKET=
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_DATABASE_ID=(default)
 ```
 
-*Note: The application includes local mock catalog data. If Firebase configuration is omitted, all browsing, cart, comparison, and checkout preview features continue to function in local resilient mode.*
+> Never commit real environment values or Firebase configuration files to GitHub.
 
-### Development Server
-
-Start the local development server:
+### Run Locally
 
 ```bash
 npm run dev
 ```
 
-The application will be accessible at `http://localhost:3000`.
+Open:
 
-### Type Checking & Linting
-
-Run TypeScript validation across the codebase:
-
-```bash
-npm run lint
+```text
+http://localhost:3000
 ```
-
-### Production Build
-
-Generate optimized static assets for deployment:
-
-```bash
-npm run build
-```
-
-The compiled output will be generated in the `dist/` directory.
-
-### Catalog Seeding & Data Verification
-
-To manually seed baseline categories and products to Cloud Firestore:
-
-```bash
-npm run seed
-```
-
-To verify the count and document IDs present in Cloud Firestore:
-
-```bash
-npm run verify
-```
-
-## Firebase Integration Architecture
-
-When configured, the application leverages Firebase services as follows:
-
-- **Authentication**: Firebase Authentication manages customer credentials, session tokens, and role identification.
-- **Cloud Firestore**:
-  - `products`: Publicly readable catalog with variant group IDs, hardware specifications, and inventory counts.
-  - `categories`: Hardware classifications with navigation slugs and icon mappings.
-  - `users`: User profiles with shipping addresses and role flags (`customer` / `admin`).
-  - `orders`: Order submissions containing customer details, line items, delivery district, and status flags.
-  - `reviews`: Product reviews with ratings and helpfulness counts.
-  - `users/{uid}/wishlist`: Subcollection for private, user-synchronized saved products.
-- **Security Rules (`firestore.rules`)**: Rules enforce role-based access control (RBAC), ensuring public catalog reads, owner-only personal profile access, verified review submissions, and admin-only product updates.
-
-## Screenshots
-
-<!--
-Add visual previews of the application below by placing image files in the repository and referencing them here.
--->
-
-| Desktop Catalog View | Product Detail & Variant Switcher |
-| :---: | :---: |
-| *[Screenshot Placeholder: Desktop Product Catalog]* | *[Screenshot Placeholder: Variant Selection]* |
-
-| Category Specification Comparison | Mobile Responsive View |
-| :---: | :---: |
-| *[Screenshot Placeholder: Hardware Comparison Table]* | *[Screenshot Placeholder: Mobile Navigation & Cart]* |
-
-## Quality Principles
-
-- **Accurate Product Information**: Strict hardware specification schemas ensure complete technical parameters (RAM, CPU, GPU, panel type, battery capacity) are displayed for each device.
-- **No Misleading Imagery**: Image sets represent the actual device category and model without artificial marketing overlays.
-- **Transparent Product Variants**: Prices, warranty terms, and stock numbers adjust dynamically based on selected hardware configuration and region.
-- **Secure Data Access**: Firestore security rules restrict user profile and wishlist data to the authenticating user, protecting private customer information.
-
-## Roadmap
-
-- Direct payment gateway webhook integration for automated bKash/Nagad merchant verification.
-- Multi-image file upload directly from the admin dashboard interface.
-- Server-side cursor pagination for catalogs exceeding several thousand SKUs.
-- Automated email/SMS order status dispatch notifications.
-
-## License and Contact
-
-- **License**: MIT License or proprietary project license as designated by the repository owner.
-- **Maintainer**: Project repository maintainer. For questions or contributions, please open an issue in this repository.
 
 ---
 
-### Verification Notes
+## 🧪 Available Commands
 
-- All component names, context providers, services, and script commands documented above were verified directly against `package.json`, `src/types/index.ts`, `src/App.tsx`, and project directory trees.
-- External production deployment URLs, merchant API keys, and third-party payment gateway credentials are not bundled within this repository and must be configured per deployment environment.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the local development server |
+| `npm run lint` | Run TypeScript validation |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run seed` | Run the intentional Firestore catalog seed |
+| `npm run verify` | Verify Firestore catalog data |
+
+---
+
+## 🌐 Deployment
+
+TECHPULSE is deployed with Vercel.
+
+🔗 **Production URL:** [https://techpulse-sooty.vercel.app](https://techpulse-sooty.vercel.app)
+
+For deployment:
+
+1. Import the GitHub repository into Vercel
+2. Add Firebase environment variables under **Project Settings → Environment Variables**
+3. Deploy from the `main` branch
+4. Vercel automatically creates a new production deployment after future pushes to `main`
+
+---
+
+## ✅ Quality Checklist
+
+- [x] Responsive desktop and mobile interface
+- [x] Product search, filtering, and sorting
+- [x] Product detail experience
+- [x] RAM/storage and regional variant selection
+- [x] Category-aware product comparison
+- [x] Cart and checkout flow
+- [x] Firebase authentication
+- [x] Firestore-backed data structure
+- [x] Vercel deployment
+- [x] TypeScript and production-build validation
+
+---
+
+## 🎓 Portfolio Value
+
+TECHPULSE demonstrates practical e-commerce engineering concepts:
+
+- Product domain modeling
+- Stateful variant selection
+- Firebase Authentication
+- Firestore collections and access rules
+- User-specific wishlist data
+- Cart and checkout logic
+- Category-aware comparison
+- Responsive UI architecture
+- Environment-based deployment configuration
+- Production deployment with Vercel
+
+---
+
+## 👤 Author
+
+Built by [Md. Niazul Islam Naim](https://github.com/Niazul11)
+
+<br />
+
+<div align="center">
+
+### ⭐ If you found this project useful, consider giving the repository a star.
+
+Built with React, TypeScript, Firebase, and Vercel.
+
+</div>
