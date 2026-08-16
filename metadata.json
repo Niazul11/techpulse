@@ -1,0 +1,6 @@
+{
+  "name": "TECHPULSE",
+  "description": "Modern electronics and technology e-commerce platform featuring genuine device specs, BDT (৳) currency, bKash/Nagad/COD checkout, product comparisons, and persistent cart/wishlist management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
