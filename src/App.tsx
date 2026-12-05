@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Product } from './types';
 import { useAuth } from './lib/auth';
-import { loadProducts, setWishlisted, watchWishlist } from './lib/store';
+import { loadProducts, loadWishlist, setWishlisted } from './lib/store';
 import Header, { Page } from './components/Header';
 import ProductCard from './components/ProductCard';
 import ProductDetails from './components/ProductDetails';
@@ -16,6 +16,7 @@ export default function App() {
   const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [page, setPage] = useState<Page>('shop');
   const [search, setSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -24,13 +25,13 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [placedOrderId, setPlacedOrderId] = useState('');
+  const [placedOrderId, setPlacedOrderId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadProducts().then((list) => {
-      setProducts(list);
-      setLoading(false);
-    });
+    loadProducts()
+      .then(setProducts)
+      .catch(() => setLoadError('Could not load products. Please refresh the page.'))
+      .finally(() => setLoading(false));
   }, []);
 
   // The wishlist belongs to the signed-in user.
@@ -39,7 +40,9 @@ export default function App() {
       setSavedIds([]);
       return;
     }
-    return watchWishlist(user.uid, setSavedIds);
+    loadWishlist()
+      .then(setSavedIds)
+      .catch(() => setSavedIds([]));
   }, [user]);
 
   function toggleSave(product: Product) {
@@ -47,7 +50,11 @@ export default function App() {
       setAuthOpen(true);
       return;
     }
-    setWishlisted(user.uid, product.id, !savedIds.includes(product.id));
+    // Update the heart straight away, and undo it if the server call fails.
+    const saved = !savedIds.includes(product.id);
+    const before = savedIds;
+    setSavedIds(saved ? [...savedIds, product.id] : savedIds.filter((id) => id !== product.id));
+    setWishlisted(product.id, saved).catch(() => setSavedIds(before));
   }
 
   function startCheckout() {
@@ -70,6 +77,7 @@ export default function App() {
       />
 
       <main className="flex-1">
+        {loadError && <p className="mx-auto max-w-7xl px-4 pt-6 text-sm text-red-600">{loadError}</p>}
         {page === 'shop' && (
           <Shop products={products} loading={loading} search={search} savedIds={savedIds} onToggleSave={toggleSave} onOpen={setOpenProduct} />
         )}
@@ -117,15 +125,15 @@ export default function App() {
           }}
         />
       )}
-      {placedOrderId && (
-        <Modal title="Order placed" onClose={() => setPlacedOrderId('')}>
+      {placedOrderId !== null && (
+        <Modal title="Order placed" onClose={() => setPlacedOrderId(null)}>
           <p className="text-sm text-gray-700">
-            Thank you! Your order <span className="font-medium">#{placedOrderId.slice(0, 8).toUpperCase()}</span> has been placed. You will pay
+            Thank you! Your order <span className="font-medium">#{placedOrderId}</span> has been placed. You will pay
             when it is delivered.
           </p>
           <button
             onClick={() => {
-              setPlacedOrderId('');
+              setPlacedOrderId(null);
               setPage('orders');
             }}
             className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"

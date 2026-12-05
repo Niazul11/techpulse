@@ -50,7 +50,7 @@ export default function Header({ search, onSearch, onNavigate, onOpenCart, onOpe
           </IconButton>
           {user ? (
             <div className="ml-2 flex items-center gap-2 text-sm">
-              <span className="hidden text-gray-700 md:inline">{user.displayName || user.email}</span>
+              <span className="hidden text-gray-700 md:inline">{user.name}</span>
               <button onClick={logOut} className="rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50">
                 Sign out
               </button>

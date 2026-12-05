@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import type { DeliveryZone, Order } from '../types';
+import type { CheckoutDetails, DeliveryZone } from '../types';
 import { DELIVERY_FEE, DIVISIONS } from '../data/categories';
 import { useAuth } from '../lib/auth';
 import { useCart } from '../lib/cart';
@@ -7,16 +7,16 @@ import { placeOrder } from '../lib/store';
 import { taka } from '../lib/format';
 import Modal, { buttonClass, ErrorText, inputClass } from './Modal';
 
-export default function Checkout({ onClose, onPlaced }: { onClose: () => void; onPlaced: (orderId: string) => void }) {
+export default function Checkout({ onClose, onPlaced }: { onClose: () => void; onPlaced: (orderId: number) => void }) {
   const { user } = useAuth();
   const { items, subtotal, clear } = useCart();
-  const [form, setForm] = useState({
-    fullName: user?.displayName ?? '',
+  const [form, setForm] = useState<CheckoutDetails>({
+    fullName: user?.name ?? '',
     phone: '',
-    fullAddress: '',
+    address: '',
     district: '',
     division: 'Dhaka',
-    deliveryZone: 'dhaka' as DeliveryZone,
+    deliveryZone: 'dhaka',
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -33,29 +33,16 @@ export default function Checkout({ onClose, onPlaced }: { onClose: () => void; o
       return;
     }
 
-    const order: Omit<Order, 'id'> = {
-      userId: user.uid,
-      customerName: form.fullName,
-      customerEmail: user.email ?? '',
-      customerPhone: form.phone,
-      shippingAddress: { ...form, email: user.email ?? '' },
-      items,
-      subtotal,
-      deliveryFee,
-      total,
-      paymentMethod: 'cod',
-      paymentStatus: 'pending',
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-
     setSaving(true);
     try {
-      const id = await placeOrder(order);
+      const { id } = await placeOrder(
+        form,
+        items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+      );
       clear();
       onPlaced(id);
-    } catch {
-      setError('Could not place the order. Please try again.');
+    } catch (err) {
+      setError((err as Error).message);
       setSaving(false);
     }
   }
@@ -65,7 +52,7 @@ export default function Checkout({ onClose, onPlaced }: { onClose: () => void; o
       <form onSubmit={submit} className="space-y-3">
         <input className={inputClass} placeholder="Full name" value={form.fullName} onChange={set('fullName')} required />
         <input className={inputClass} placeholder="Mobile number (01XXXXXXXXX)" value={form.phone} onChange={set('phone')} required />
-        <input className={inputClass} placeholder="House, road, area" value={form.fullAddress} onChange={set('fullAddress')} required />
+        <input className={inputClass} placeholder="House, road, area" value={form.address} onChange={set('address')} required />
         <div className="grid grid-cols-2 gap-3">
           <input className={inputClass} placeholder="District" value={form.district} onChange={set('district')} required />
           <select className={inputClass} value={form.division} onChange={set('division')}>

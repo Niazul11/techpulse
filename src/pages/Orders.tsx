@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Order, OrderStatus } from '../types';
 import { useAuth } from '../lib/auth';
-import { watchMyOrders } from '../lib/store';
+import { loadMyOrders } from '../lib/store';
 import { shortDate, taka } from '../lib/format';
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -15,10 +15,13 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
 export default function Orders({ onSignIn }: { onSignIn: () => void }) {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!user) return;
-    return watchMyOrders(user.uid, setOrders);
+    loadMyOrders()
+      .then(setOrders)
+      .catch((err) => setError(err.message));
   }, [user]);
 
   return (
@@ -27,6 +30,8 @@ export default function Orders({ onSignIn }: { onSignIn: () => void }) {
 
       {!user ? (
         <SignInPrompt text="Sign in to see your orders." onSignIn={onSignIn} />
+      ) : error ? (
+        <p className="text-sm text-red-600">{error}</p>
       ) : !orders ? (
         <p className="text-sm text-gray-500">Loading...</p>
       ) : orders.length === 0 ? (
@@ -37,7 +42,7 @@ export default function Orders({ onSignIn }: { onSignIn: () => void }) {
             <div key={order.id} className="rounded-xl border border-gray-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Order #{order.id.slice(0, 8).toUpperCase()}</p>
+                  <p className="text-sm font-medium text-gray-900">Order #{order.id}</p>
                   <p className="text-xs text-gray-500">Placed on {shortDate(order.createdAt)}</p>
                 </div>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_STYLE[order.status] ?? STATUS_STYLE.pending}`}>
@@ -45,15 +50,17 @@ export default function Orders({ onSignIn }: { onSignIn: () => void }) {
                 </span>
               </div>
               <ul className="mt-4 space-y-2">
-                {order.items.map(({ product, quantity }) => (
-                  <li key={product.id} className="flex items-center gap-3 text-sm">
-                    <img src={product.images?.[0]} alt="" className="h-10 w-10 rounded bg-gray-50 object-cover" />
-                    <span className="flex-1 text-gray-800">{product.name}</span>
-                    <span className="text-gray-500">x{quantity}</span>
+                {order.items.map((item) => (
+                  <li key={item.productId} className="flex items-center gap-3 text-sm">
+                    <img src={item.image ?? undefined} alt="" className="h-10 w-10 rounded bg-gray-50 object-cover" />
+                    <span className="flex-1 text-gray-800">{item.name}</span>
+                    <span className="text-gray-500">
+                      {item.quantity} × {taka(item.unitPrice)}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-right text-sm font-semibold text-gray-900">Total {taka(order.total)} (cash on delivery)</p>
+              <p className="mt-4 text-right text-sm font-semibold text-gray-900">Delivery {taka(order.deliveryFee)} · Total {taka(order.total)} (cash on delivery)</p>
             </div>
           ))}
         </div>

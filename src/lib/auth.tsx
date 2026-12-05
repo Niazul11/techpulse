@@ -1,50 +1,43 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
-  User,
-} from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { auth, db, firebaseReady } from './firebase';
+import { api, getToken, setToken } from './api';
+import type { Customer } from '../types';
 
 interface AuthValue {
-  user: User | null;
+  user: Customer | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
-  logOut: () => Promise<void>;
+  logOut: () => void;
 }
+
+type AuthResponse = { token: string; customer: Customer };
 
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<Customer | null>(null);
 
-  useEffect(() => (firebaseReady ? onAuthStateChanged(auth, setUser) : undefined), []);
+  // If a token was saved earlier, ask the server who it belongs to.
+  useEffect(() => {
+    if (!getToken()) return;
+    api<{ customer: Customer }>('/auth/me')
+      .then((data) => setUser(data.customer))
+      .catch(() => setToken(null));
+  }, []);
+
+  function save(data: AuthResponse) {
+    setToken(data.token);
+    setUser(data.customer);
+  }
 
   const value: AuthValue = {
     user,
-    async signIn(email, password) {
-      await signInWithEmailAndPassword(auth, email, password);
+    signIn: async (email, password) => save(await api<AuthResponse>('/auth/login', { method: 'POST', body: { email, password } })),
+    signUp: async (name, email, password) =>
+      save(await api<AuthResponse>('/auth/register', { method: 'POST', body: { name, email, password } })),
+    logOut() {
+      setToken(null);
+      setUser(null);
     },
-    async signUp(name, email, password) {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(result.user, { displayName: name });
-      // A simple customer profile; the security rules only allow the "customer" role here.
-      await setDoc(doc(db, 'users', result.user.uid), {
-        uid: result.user.uid,
-        name,
-        email,
-        phone: '',
-        role: 'customer',
-        createdAt: new Date().toISOString(),
-      });
-      await result.user.reload();
-      setUser(auth.currentUser);
-    },
-    logOut: () => signOut(auth),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -54,16 +47,4 @@ export function useAuth() {
   const value = useContext(AuthContext);
   if (!value) throw new Error('useAuth must be used inside AuthProvider');
   return value;
-}
-
-// Turns Firebase error codes into short messages.
-export function authErrorMessage(err: unknown): string {
-  const code = (err as { code?: string }).code ?? '';
-  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
-    return 'Wrong email or password';
-  }
-  if (code.includes('email-already-in-use')) return 'An account with this email already exists';
-  if (code.includes('weak-password')) return 'Password must be at least 6 characters';
-  if (code.includes('invalid-email')) return 'Email address is not valid';
-  return 'Something went wrong, please try again';
 }

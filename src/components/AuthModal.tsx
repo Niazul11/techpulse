@@ -1,6 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { authErrorMessage, useAuth } from '../lib/auth';
-import { firebaseReady } from '../lib/firebase';
+import { useAuth } from '../lib/auth';
 import Modal, { buttonClass, ErrorText, inputClass } from './Modal';
 
 export default function AuthModal({ onClose }: { onClose: () => void }) {
@@ -21,17 +20,14 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
       else await signUp(name, email, password);
       onClose();
     } catch (err) {
-      setError(authErrorMessage(err));
+      setError((err as Error).message);
       setBusy(false);
     }
   }
 
   return (
     <Modal title={mode === 'signin' ? 'Sign in' : 'Create an account'} onClose={onClose}>
-      {!firebaseReady ? (
-        <p className="text-sm text-gray-600">Sign-in is not set up in this copy of the app.</p>
-      ) : (
-        <form onSubmit={submit} className="space-y-3">
+      <form onSubmit={submit} className="space-y-3">
           {mode === 'signup' && <input className={inputClass} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required />}
           <input className={inputClass} type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <input
@@ -54,7 +50,6 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
             </button>
           </p>
         </form>
-      )}
     </Modal>
   );
 }
