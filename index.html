@@ -3,7 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TechPulse</title>
+    <title>TechPulse: phones, laptops and PC parts in Bangladesh</title>
+    <meta name="theme-color" content="#17134a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%234434d0'/%3E%3Cpolyline points='5,16 10,16 12.5,9 16,22 18.5,13 20.5,16 25,16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <script>
+      // Apply saved display settings before the page draws, so dark mode does not flash white.
+      try {
+        var s = JSON.parse(localStorage.getItem('techpulse-display') || '{}');
+        var d = document.documentElement;
+        var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        d.dataset.theme = dark ? 'dark' : 'light';
+        d.dataset.text = s.textSize || 'default';
+        d.dataset.contrast = s.highContrast ? 'high' : 'normal';
+        d.dataset.motion = s.reduceMotion || (s.reduceMotion === undefined && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full';
+      } catch (e) {}
+    </script>
     <meta name="description" content="TechPulse: an online shop for smartphones, laptops, PC parts and accessories." />
   </head>
   <body>

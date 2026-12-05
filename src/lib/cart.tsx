@@ -7,7 +7,7 @@ interface CartValue {
   items: CartItem[];
   count: number;
   subtotal: number;
-  add: (product: Product) => void;
+  add: (product: Product, quantity?: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -42,15 +42,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items,
     count: items.reduce((n, item) => n + item.quantity, 0),
     subtotal: items.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
-    add(product) {
+    add(product, quantity = 1) {
       setItems((list) => {
         const existing = list.find((item) => item.product.id === product.id);
         if (existing) {
           return list.map((item) =>
-            item === existing ? { ...item, quantity: Math.min(item.quantity + 1, product.stock) } : item,
+            item === existing ? { ...item, quantity: Math.min(item.quantity + quantity, product.stock) } : item,
           );
         }
-        return [...list, { product, quantity: 1 }];
+        return [...list, { product, quantity: Math.min(quantity, product.stock) }];
       });
     },
     setQuantity,

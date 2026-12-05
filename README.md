@@ -14,6 +14,8 @@ Create an account with any email to try the wishlist, checkout and order history
 - **Wishlist:** save products to your account
 - **Checkout:** delivery address, delivery charge (৳80 inside Dhaka, ৳150 outside), cash on delivery
 - **My orders:** your orders with items, delivery charge, total and status
+- **Display and accessibility settings:** light, dark or device theme, three text sizes, high contrast and reduced motion, saved on the device
+- **Keyboard and screen reader friendly:** skip link, visible focus, dialogs that keep focus inside and close with Esc, every page with its own link
 
 ## Tech stack
 
@@ -62,13 +64,15 @@ server/
   routes/           products, wishlist, orders
 api/index.ts        Vercel entry point (runs the same Express app)
 src/
-  App.tsx           Page switching, wishlist and modals
+  App.tsx           Pages, wishlist, cart and sign-in panels
   lib/api.ts        fetch wrapper that adds the login token
   lib/store.ts      All API calls
   lib/auth.tsx      Signed-in customer
   lib/cart.tsx      Cart saved in localStorage
-  pages/            Shop and My orders
-  components/       Header, product card, product page, cart, checkout, sign-in
+  lib/router.ts     Hash links for each page (#/product/..., #/checkout)
+  lib/display.tsx   Theme, text size, contrast and motion settings
+  pages/            Shop, Product, Checkout, My orders
+  components/       Header, product card, cart, filters, sign-in, shared UI
 ```
 
 ## Run it locally

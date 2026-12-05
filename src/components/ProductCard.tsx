@@ -1,56 +1,75 @@
-import { Heart } from 'lucide-react';
+import { Heart, ShoppingBag } from 'lucide-react';
 import type { Product } from '../types';
-import { taka } from '../lib/format';
-import { useCart } from '../lib/cart';
+import { links } from '../lib/router';
+import { discountPercent, Price, ProductImage, StockNote } from './ui';
 
 interface Props {
   product: Product;
   saved: boolean;
   onToggleSave: () => void;
-  onOpen: () => void;
+  onAdd: () => void;
 }
 
-export default function ProductCard({ product, saved, onToggleSave, onOpen }: Props) {
-  const { add } = useCart();
-  const inStock = product.stock > 0;
-  const discount = product.mrp && product.mrp > product.price ? Math.round((1 - product.price / product.mrp) * 100) : 0;
+export default function ProductCard({ product, saved, onToggleSave, onAdd }: Props) {
+  const discount = discountPercent(product);
 
   return (
-    <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-3 transition hover:shadow-md">
-      <div className="relative">
-        <button onClick={onOpen} className="block w-full overflow-hidden rounded-lg bg-gray-50">
-          <img src={product.images?.[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover" />
-        </button>
+    <article className="group relative flex w-full flex-col rounded-2xl border border-line bg-surface p-3 hover:border-signal/60">
+      <div className="relative overflow-hidden rounded-xl">
+        <ProductImage src={product.images?.[0]} alt="" className="aspect-square w-full" />
         {discount > 0 && (
-          <span className="absolute top-2 left-2 rounded bg-red-600 px-1.5 py-0.5 text-xs font-medium text-white">-{discount}%</span>
+          <span className="absolute top-2 left-2 rounded-md bg-spark px-1.5 py-0.5 text-xs font-bold text-on-spark">
+            {discount}% off
+          </span>
         )}
-        <button
-          onClick={onToggleSave}
-          aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2 right-2 rounded-full bg-white/90 p-1.5 shadow-sm hover:bg-white"
-        >
-          <Heart size={16} className={saved ? 'fill-red-500 text-red-500' : 'text-gray-600'} />
-        </button>
       </div>
 
-      <p className="mt-3 text-xs text-gray-500">{product.brand}</p>
-      <button onClick={onOpen} className="line-clamp-2 text-left text-sm font-medium text-gray-900 hover:text-blue-700">
-        {product.name}
+      <button
+        onClick={onToggleSave}
+        aria-pressed={saved}
+        aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+        className="absolute top-5 right-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm hover:text-danger"
+      >
+        <Heart size={18} className={saved ? 'fill-danger text-danger' : ''} />
       </button>
 
-      <div className="mt-auto pt-3">
-        <div className="flex items-baseline gap-2">
-          <span className="font-semibold text-gray-900">{taka(product.price)}</span>
-          {discount > 0 && <span className="text-xs text-gray-400 line-through">{taka(product.mrp!)}</span>}
+      <div className="flex flex-1 flex-col px-1 pt-3">
+        <p className="text-xs font-medium text-muted">{product.brand}</p>
+        <h3 className="mt-0.5 line-clamp-2 font-sans text-sm leading-snug font-semibold">
+          {/* The link covers the whole card, so the card is easy to tap. */}
+          <a href={links.product(product.id)} data-plain className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-signal">
+            {product.name}
+          </a>
+        </h3>
+        <div className="mt-1.5">
+          <StockNote stock={product.stock} />
         </div>
-        <button
-          onClick={() => add(product)}
-          disabled={!inStock}
-          className="mt-2 w-full rounded-lg bg-blue-700 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:bg-gray-300"
-        >
-          {inStock ? 'Add to cart' : 'Out of stock'}
-        </button>
+        <div className="mt-auto pt-3">
+          <Price product={product} />
+        </div>
       </div>
+
+      <button
+        onClick={onAdd}
+        disabled={product.stock <= 0}
+        className="relative z-10 mt-3 flex items-center justify-center gap-2 rounded-[10px] border border-signal/30 bg-signal-soft py-2.5 text-sm font-semibold text-signal hover:bg-signal hover:text-on-signal disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-muted"
+      >
+        <ShoppingBag size={16} aria-hidden />
+        {product.stock > 0 ? 'Add to cart' : 'Out of stock'}
+        <span className="sr-only">: {product.name}</span>
+      </button>
+    </article>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-3" aria-hidden>
+      <div className="skeleton aspect-square rounded-xl bg-sunken" />
+      <div className="skeleton mt-3 h-3 w-1/3 rounded bg-sunken" />
+      <div className="skeleton mt-2 h-4 w-4/5 rounded bg-sunken" />
+      <div className="skeleton mt-5 h-5 w-2/5 rounded bg-sunken" />
+      <div className="skeleton mt-3 h-10 rounded-[10px] bg-sunken" />
     </div>
   );
 }

@@ -1,6 +1,165 @@
 @import "tailwindcss";
 
+/* Colour tokens. Components use names like bg-surface or text-muted, and the values change with
+   the theme and contrast settings below, so no component needs its own dark-mode classes. */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  --color-canvas: var(--tp-canvas);
+  --color-surface: var(--tp-surface);
+  --color-sunken: var(--tp-sunken);
+  --color-ink: var(--tp-ink);
+  --color-muted: var(--tp-muted);
+  --color-line: var(--tp-line);
+  --color-signal: var(--tp-signal);
+  --color-signal-strong: var(--tp-signal-strong);
+  --color-signal-soft: var(--tp-signal-soft);
+  --color-on-signal: var(--tp-on-signal);
+  --color-night: var(--tp-night);
+  --color-night-raised: var(--tp-night-raised);
+  --color-night-ink: var(--tp-night-ink);
+  --color-night-muted: var(--tp-night-muted);
+  --color-spark: var(--tp-spark);
+  --color-on-spark: var(--tp-on-spark);
+  --color-ok: var(--tp-ok);
+  --color-warn: var(--tp-warn);
+  --color-danger: var(--tp-danger);
+  --color-danger-soft: var(--tp-danger-soft);
+}
+
+:root {
+  --tp-canvas: #f2f3f8;
+  --tp-surface: #ffffff;
+  --tp-sunken: #e9ebf3;
+  --tp-ink: #191d33;
+  --tp-muted: #585d77;
+  --tp-line: #d9dce8;
+  --tp-signal: #4434d0;
+  --tp-signal-strong: #3426b0;
+  --tp-signal-soft: #ecebff;
+  --tp-on-signal: #ffffff;
+  --tp-night: #17134a;
+  --tp-night-raised: #241f63;
+  --tp-night-ink: #f1efff;
+  --tp-night-muted: #b8b3e8;
+  --tp-spark: #ffc23d;
+  --tp-on-spark: #2a1e00;
+  --tp-ok: #127a55;
+  --tp-warn: #b4480e;
+  --tp-danger: #b8302a;
+  --tp-danger-soft: #fdecea;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --tp-canvas: #0e1120;
+  --tp-surface: #161a2e;
+  --tp-sunken: #1f2441;
+  --tp-ink: #e9ebf5;
+  --tp-muted: #a6abc6;
+  --tp-line: #2b3152;
+  --tp-signal: #958cff;
+  --tp-signal-strong: #b0a9ff;
+  --tp-signal-soft: #26224f;
+  --tp-on-signal: #110e30;
+  --tp-night: #1b1752;
+  --tp-night-raised: #2a2570;
+  --tp-ok: #52d1a1;
+  --tp-warn: #ffa36b;
+  --tp-danger: #ff8f86;
+  --tp-danger-soft: #3a1c22;
+  color-scheme: dark;
+}
+
+/* High contrast: darker secondary text, stronger borders, underlined links. */
+[data-contrast="high"] {
+  --tp-muted: #2f3350;
+  --tp-line: #7d83a3;
+  --tp-signal: #2f20b5;
+}
+[data-contrast="high"][data-theme="dark"] {
+  --tp-muted: #d4d7ea;
+  --tp-line: #7a81aa;
+  --tp-signal: #b9b3ff;
+}
+[data-contrast="high"] a:not([data-plain]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Text size setting. Everything is sized in rem, so the whole page scales. */
+html[data-text="large"] {
+  font-size: 112.5%;
+}
+html[data-text="larger"] {
+  font-size: 125%;
+}
+
 body {
-  @apply bg-gray-50 text-gray-900 antialiased;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tp-signal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The one animation on the page: the pulse line in the spotlight draws itself once. */
+.pulse-line {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: draw-pulse 1.6s ease-out 0.2s forwards;
+}
+@keyframes draw-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.skeleton {
+  animation: skeleton-fade 1.4s ease-in-out infinite alternate;
+}
+@keyframes skeleton-fade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduce motion: from the person's setting here or from their device. */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+[data-motion="reduce"] .pulse-line {
+  stroke-dashoffset: 0;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Page headings get focus after navigation for screen readers; no outline needed there. */
+[tabindex="-1"]:focus {
+  outline: none;
 }

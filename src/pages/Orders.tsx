@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
+import { LogIn, Package } from 'lucide-react';
 import type { Order, OrderStatus } from '../types';
 import { useAuth } from '../lib/auth';
 import { loadMyOrders } from '../lib/store';
 import { shortDate, taka } from '../lib/format';
+import { links } from '../lib/router';
+import { button, EmptyState, ErrorText, ProductImage } from '../components/ui';
 
-const STATUS_STYLE: Record<OrderStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  processing: 'bg-blue-100 text-blue-800',
-  shipped: 'bg-violet-100 text-violet-800',
-  delivered: 'bg-green-100 text-green-800',
-  cancelled: 'bg-gray-200 text-gray-700',
+const STATUS: Record<OrderStatus, { label: string; className: string }> = {
+  pending: { label: 'Order received', className: 'bg-spark/25 text-ink' },
+  processing: { label: 'Packing', className: 'bg-signal-soft text-signal' },
+  shipped: { label: 'On the way', className: 'bg-signal-soft text-signal' },
+  delivered: { label: 'Delivered', className: 'bg-ok/15 text-ok' },
+  cancelled: { label: 'Cancelled', className: 'bg-sunken text-muted' },
 };
 
 export default function Orders({ onSignIn }: { onSignIn: () => void }) {
@@ -26,56 +29,72 @@ export default function Orders({ onSignIn }: { onSignIn: () => void }) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold text-gray-900">My orders</h1>
+      <h1 id="page-title" tabIndex={-1} className="text-3xl font-bold sm:text-4xl">
+        My orders
+      </h1>
 
-      {!user ? (
-        <SignInPrompt text="Sign in to see your orders." onSignIn={onSignIn} />
-      ) : error ? (
-        <p className="text-sm text-red-600">{error}</p>
-      ) : !orders ? (
-        <p className="text-sm text-gray-500">Loading...</p>
-      ) : orders.length === 0 ? (
-        <p className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">You have not placed any orders yet.</p>
-      ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
-            <div key={order.id} className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Order #{order.id}</p>
-                  <p className="text-xs text-gray-500">Placed on {shortDate(order.createdAt)}</p>
-                </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_STYLE[order.status] ?? STATUS_STYLE.pending}`}>
-                  {order.status}
-                </span>
-              </div>
-              <ul className="mt-4 space-y-2">
-                {order.items.map((item) => (
-                  <li key={item.productId} className="flex items-center gap-3 text-sm">
-                    <img src={item.image ?? undefined} alt="" className="h-10 w-10 rounded bg-gray-50 object-cover" />
-                    <span className="flex-1 text-gray-800">{item.name}</span>
-                    <span className="text-gray-500">
-                      {item.quantity} × {taka(item.unitPrice)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-right text-sm font-semibold text-gray-900">Delivery {taka(order.deliveryFee)} · Total {taka(order.total)} (cash on delivery)</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="mt-6">
+        {!user ? (
+          <SignInPrompt text="Sign in to see your orders." onSignIn={onSignIn} />
+        ) : error ? (
+          <ErrorText message={error} />
+        ) : !orders ? (
+          <p className="text-muted">Loading your orders</p>
+        ) : orders.length === 0 ? (
+          <EmptyState icon={<Package size={22} />} title="No orders yet">
+            <p>When you place an order, you can follow it here.</p>
+            <a href={links.shop} className={`${button.primary} mt-4`} data-plain>
+              Start shopping
+            </a>
+          </EmptyState>
+        ) : (
+          <ul className="space-y-4">
+            {orders.map((order) => {
+              const status = STATUS[order.status] ?? STATUS.pending;
+              return (
+                <li key={order.id} className="rounded-2xl border border-line bg-surface">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+                    <div>
+                      <h2 className="font-sans text-base font-bold">Order #{order.id}</h2>
+                      <p className="text-sm text-muted">
+                        Placed on {shortDate(order.createdAt)}, delivery to {order.district}
+                      </p>
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-sm font-semibold ${status.className}`}>{status.label}</span>
+                  </div>
+                  <ul className="space-y-3 px-5 py-4">
+                    {order.items.map((item) => (
+                      <li key={item.productId} className="flex items-center gap-3 text-sm">
+                        <ProductImage src={item.image} alt="" className="h-12 w-12 shrink-0 rounded-lg" />
+                        <a href={links.product(item.productId)} className="flex-1 hover:text-signal" data-plain>
+                          {item.name}
+                        </a>
+                        <span className="text-muted">
+                          {item.quantity} × {taka(item.unitPrice)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap justify-between gap-2 rounded-b-2xl bg-sunken px-5 py-3 text-sm">
+                    <span className="text-muted">Cash on delivery, delivery {taka(order.deliveryFee)}</span>
+                    <span className="font-semibold">Total {taka(order.total)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
 
 export function SignInPrompt({ text, onSignIn }: { text: string; onSignIn: () => void }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
-      <p className="text-sm text-gray-600">{text}</p>
-      <button onClick={onSignIn} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+    <EmptyState icon={<LogIn size={22} />} title={text}>
+      <button onClick={onSignIn} className={`${button.primary} mt-4`}>
         Sign in
       </button>
-    </div>
+    </EmptyState>
   );
 }
