@@ -4,7 +4,15 @@ import { pathToFileURL } from 'node:url';
 import { pool, queryOne } from './db.js';
 import { SAMPLE_PRODUCTS } from './products.js';
 
+// Raise this number when the starting catalogue changes, so existing shops get the new photos.
+const CATALOGUE_VERSION = '2';
+
 const TABLES = `
+CREATE TABLE IF NOT EXISTS app_settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS customers (
   id            SERIAL PRIMARY KEY,
   name          TEXT NOT NULL,
@@ -65,17 +73,31 @@ CREATE TABLE IF NOT EXISTS order_items (
 export async function setupDatabase() {
   await pool.query(TABLES);
 
-  const existing = await queryOne<{ count: string }>('SELECT COUNT(*) AS count FROM products');
-  if (Number(existing?.count) > 0) return;
+  const saved = await queryOne<{ value: string }>("SELECT value FROM app_settings WHERE key = 'catalogue_version'");
+  if (saved?.value === CATALOGUE_VERSION) return;
 
-  for (const [index, p] of SAMPLE_PRODUCTS.entries()) {
-    await pool.query(
-      `INSERT INTO products (id, name, brand, category, price, mrp, images, stock, warranty, description, specs, sort_order)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-      [p.id, p.name, p.brand, p.category, p.price, p.mrp ?? null, p.images, p.stock, p.warranty, p.description, p.specs, index],
-    );
+  const existing = await queryOne<{ count: string }>('SELECT COUNT(*) AS count FROM products');
+  if (Number(existing?.count) === 0) {
+    for (const [index, p] of SAMPLE_PRODUCTS.entries()) {
+      await pool.query(
+        `INSERT INTO products (id, name, brand, category, price, mrp, images, stock, warranty, description, specs, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [p.id, p.name, p.brand, p.category, p.price, p.mrp ?? null, p.images, p.stock, p.warranty, p.description, p.specs, index],
+      );
+    }
+    console.log(`Added ${SAMPLE_PRODUCTS.length} products`);
+  } else {
+    // The shop already has products: only refresh the photos, so stock and orders are not touched.
+    for (const p of SAMPLE_PRODUCTS) {
+      await pool.query('UPDATE products SET images = $2 WHERE id = $1', [p.id, p.images]);
+    }
   }
-  console.log(`Added ${SAMPLE_PRODUCTS.length} products`);
+
+  await pool.query(
+    `INSERT INTO app_settings (key, value) VALUES ('catalogue_version', $1)
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [CATALOGUE_VERSION],
+  );
 }
 
 // Only the first request waits for the setup; later requests reuse the finished promise.

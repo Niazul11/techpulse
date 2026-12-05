@@ -10,8 +10,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "price": 168999,
     "mrp": 179999,
     "images": [
-      "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
       "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
     ],
     "stock": 8,
@@ -35,8 +34,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "price": 194999,
     "mrp": 205000,
     "images": [
-      "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
       "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
     ],
     "stock": 4,
@@ -60,8 +58,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "price": 158999,
     "mrp": 168000,
     "images": [
-      "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
       "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
     ],
     "stock": 6,
@@ -180,7 +177,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "price": 46999,
     "mrp": 49999,
     "images": [
-      "https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80"
     ],
     "stock": 16,
     "warranty": "1 Year Samsung Official Warranty",
@@ -203,7 +200,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "price": 23999,
     "mrp": 25999,
     "images": [
-      "https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=1000&q=80"
+      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80"
     ],
     "stock": 20,
     "warranty": "1 Year Samsung Official Warranty",
