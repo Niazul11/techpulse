@@ -1,84 +1,135 @@
+<div align="center">
+
 # TechPulse
 
-An online electronics shop for Bangladesh: browse products, add them to a cart and place a cash-on-delivery order.
+**An online electronics shop for Bangladesh**
 
-**Live demo:** https://techpulse-sooty.vercel.app
-Create an account with any email to try the wishlist, checkout and order history.
+Customers browse phones, laptops and PC parts, keep a cart and a wishlist, and place cash-on-delivery orders. A React front end talks to an Express REST API backed by PostgreSQL.
+
+[![Live site](https://img.shields.io/badge/Live_site-Visit_shop-4434D0?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://techpulse-sooty.vercel.app)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Md._Niazul_Islam_Naim-17134A?style=for-the-badge&labelColor=555555)](https://niazulnaimportfolio.vercel.app)
+
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+</div>
+
+---
+
+<p align="center">
+  <img src="docs/home.png" alt="TechPulse home page with the weekly deal and category menu" width="100%">
+</p>
+<p align="center">
+  <img src="docs/shop.png" alt="Product list with brand and price filters" width="55%">
+</p>
+
+## About
+
+TechPulse is a full-stack practice project that works like a small real shop. Product prices and stock live in a PostgreSQL database. When a customer places an order, the server takes the prices from the database (not from the browser) and reduces the stock inside one transaction, so two people cannot buy the last item at the same time.
 
 ## Features
 
-- **Browse:** category tabs, search by name or brand, filters for brand, price range and stock, and sorting by price or name
-- **Product page:** photos, price with discount, stock, warranty and a specifications table
-- **Cart:** add, change quantity, remove; the cart is saved in the browser so it survives a refresh
-- **Accounts:** sign up and sign in with email and password (passwords hashed with bcrypt, login with JWT)
-- **Wishlist:** save products to your account
-- **Checkout:** delivery address, delivery charge (৳80 inside Dhaka, ৳150 outside), cash on delivery
-- **My orders:** your orders with items, delivery charge, total and status
-- **Display and accessibility settings:** light, dark or device theme, three text sizes, high contrast and reduced motion, saved on the device
-- **Keyboard and screen reader friendly:** skip link, visible focus, dialogs that keep focus inside and close with Esc, every page with its own link
+| | |
+|---|---|
+| **Browse** | Category menu, search by name or brand, brand / price / stock filters with removable chips, and sorting by price, discount or name. |
+| **Product page** | Photo gallery, price and saving, stock level, specifications table, quantity selector and related products. |
+| **Cart** | Slide-in cart with quantity controls. It is saved in the browser, so it survives a refresh and works without an account. |
+| **Accounts** | Sign up and sign in with email and password. Passwords are hashed with bcrypt; the session is a JSON Web Token. |
+| **Wishlist** | Saved to the customer's account in the database. |
+| **Checkout** | Delivery address, delivery area (৳80 inside Dhaka, ৳150 outside) and cash on delivery. The server checks the phone number, prices and stock again. |
+| **My orders** | Each order with its items, delivery charge, total and status. |
+| **Display settings** | Light, dark or device theme, three text sizes, high contrast and reduce motion. Saved on the device. |
+| **Keyboard friendly** | Skip link, visible focus, dialogs that keep focus inside and close with Esc, and a link for every page so the back button works. |
 
 ## Tech stack
 
-- **Frontend:** React, TypeScript, Tailwind CSS, Vite
-- **Backend:** Node.js, Express.js REST API
-- **Database:** PostgreSQL (with the `pg` driver and plain SQL)
-- **Hosting:** Vercel (the API runs as a serverless function)
+| Layer | Used |
+|---|---|
+| Front end | React 19, TypeScript, Tailwind CSS 4, Vite |
+| Back end | Node.js, Express 5 REST API |
+| Database | PostgreSQL (Neon), `pg` driver with plain parameterised SQL |
+| Auth | bcryptjs, jsonwebtoken |
+| Hosting | Vercel (React build plus the API as a serverless function) |
+
+## How an order is placed
+
+1. The browser sends only product IDs, quantities and the delivery address to `POST /api/orders`.
+2. The server checks the login token, the address and the phone number.
+3. Inside a transaction, for each item it runs
+   `UPDATE products SET stock = stock - qty WHERE id = ? AND stock >= qty RETURNING price`.
+   If no row comes back, there is not enough stock: the transaction is rolled back and the customer is told to update the cart.
+4. It adds up the prices from the database plus the delivery fee, inserts the `orders` and `order_items` rows, and commits.
+
+Because prices come from the database, they cannot be changed in the browser.
 
 ## Database
 
 | Table | What it holds |
 |---|---|
 | `customers` | Name, email and bcrypt password hash |
-| `products` | Product catalogue (images as an array, specs as JSONB) |
+| `products` | Catalogue: price, stock, images (array) and specs (JSONB) |
 | `wishlist_items` | Which customer saved which product |
 | `orders` | Delivery details, subtotal, delivery fee, total and status |
-| `order_items` | Products in each order with the price paid |
+| `order_items` | Products in each order, with the name and price at the time of the order |
 
-The tables are created automatically on the first API request, and the starting products in `server/products.ts` are added if the shop is empty.
+Tables are created on the first API request (`server/setup.ts`), and the 57 starting products in `server/products.ts` are added when the shop is empty.
 
 ## API
 
-| Method | Path | Sign-in needed |
+| Method | Path | Sign-in |
 |---|---|---|
-| POST | /api/auth/register | no |
-| POST | /api/auth/login | no |
-| GET | /api/auth/me | yes |
-| GET | /api/products, /api/products/:id | no |
-| GET | /api/wishlist | yes |
-| PUT / DELETE | /api/wishlist/:productId | yes |
-| GET | /api/orders | yes (own orders only) |
-| POST | /api/orders | yes |
+| POST | `/api/auth/register`, `/api/auth/login` | no |
+| GET | `/api/auth/me` | yes |
+| GET | `/api/products`, `/api/products/:id` | no |
+| GET | `/api/wishlist` | yes |
+| PUT / DELETE | `/api/wishlist/:productId` | yes |
+| GET / POST | `/api/orders` | yes (own orders only) |
 
-When an order is placed, the server:
-- takes the prices from the database, not from the browser
-- checks and reduces stock inside one transaction, so two people cannot buy the last item at the same time
-
-## How it is organised
+## Project structure
 
 ```
-server/
-  app.ts            Express app: routes and error handler
-  auth.ts           Register, login, JWT check
-  db.ts             PostgreSQL connection
-  setup.ts          Creates tables and adds starting products
-  routes/           products, wishlist, orders
-api/index.ts        Vercel entry point (runs the same Express app)
-src/
-  App.tsx           Pages, wishlist, cart and sign-in panels
-  lib/api.ts        fetch wrapper that adds the login token
-  lib/store.ts      All API calls
-  lib/auth.tsx      Signed-in customer
-  lib/cart.tsx      Cart saved in localStorage
-  lib/router.ts     Hash links for each page (#/product/..., #/checkout)
-  lib/display.tsx   Theme, text size, contrast and motion settings
-  pages/            Shop, Product, Checkout, My orders
-  components/       Header, product card, cart, filters, sign-in, shared UI
+.
+├── api/index.ts            # Vercel entry point, runs the Express app
+├── server/
+│   ├── app.ts              # routes and error handler
+│   ├── auth.ts             # register, login, JWT check
+│   ├── db.ts               # PostgreSQL connection
+│   ├── setup.ts            # creates tables, adds starting products
+│   ├── products.ts         # starting catalogue
+│   └── routes/             # products, wishlist, orders
+└── src/
+    ├── App.tsx             # pages, cart, sign-in and settings panels
+    ├── lib/                # API client, auth, cart, router, display settings
+    ├── pages/              # Shop, Product, Checkout, My orders
+    └── components/         # header, product card, filters, cart, shared UI
 ```
 
-## Run it locally
+## Run locally
+
+You need Node.js 20+ and a PostgreSQL database (local, or a free Neon database).
 
 ```bash
 npm install
-cp .env.example .env    # set DATABASE_URL and JWT_SECRET
-npm run dev             # http://localhost:3000 (API and website together)
+cp .env.example .env        # set DATABASE_URL and JWT_SECRET
+npm run dev                 # http://localhost:3000, website and API together
 ```
+
+## Deploy on Vercel
+
+1. Import the repository on [vercel.com](https://vercel.com).
+2. Add a database from **Storage → Neon** with the prefix `DATABASE`, so `DATABASE_URL` is set.
+3. Add `JWT_SECRET` (any long random text) under **Settings → Environment Variables**.
+4. Deploy. The first request creates the tables and products.
+
+## Author
+
+**Md. Niazul Islam Naim**, Computer Science and Engineering, Daffodil International University
+[Portfolio](https://niazulnaimportfolio.vercel.app) · [GitHub](https://github.com/Niazul11) · [LinkedIn](https://www.linkedin.com/in/niazulnaim)
+
+## License
+
+[MIT](LICENSE). Product photos are from Unsplash and product names belong to their brands. Prices are sample data.
