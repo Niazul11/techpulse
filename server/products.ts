@@ -1,5 +1,5 @@
-// Sample products. The shop shows these when the Firestore "products" collection is empty.
-import type { Product } from '../types';
+// Starting product catalogue. server/setup.ts copies these into the products table when it is empty.
+import type { Product } from '../src/types';
 
 export const SAMPLE_PRODUCTS: Product[] = [
   {

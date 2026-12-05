@@ -1,64 +1,60 @@
-import { Minus, Plus, Trash2, X } from 'lucide-react';
+import { ShoppingBag, Trash2 } from 'lucide-react';
 import { useCart } from '../lib/cart';
 import { taka } from '../lib/format';
+import { links } from '../lib/router';
+import { button, Dialog, EmptyState, ProductImage, Stepper } from './ui';
 
 export default function CartDrawer({ onClose, onCheckout }: { onClose: () => void; onCheckout: () => void }) {
-  const { items, subtotal, setQuantity, remove } = useCart();
+  const { items, count, subtotal, setQuantity, remove } = useCart();
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40" onClick={onClose}>
-      <aside
-        className="ml-auto flex h-full w-full max-w-md flex-col bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-        aria-label="Cart"
-      >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h2 className="font-semibold text-gray-900">Your cart</h2>
-          <button onClick={onClose} className="rounded p-1 text-gray-500 hover:bg-gray-100" aria-label="Close">
-            <X size={18} />
-          </button>
-        </div>
-
-        {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-gray-500">Your cart is empty.</p>
-        ) : (
-          <ul className="flex-1 divide-y divide-gray-100 overflow-y-auto px-5">
-            {items.map(({ product, quantity }) => (
-              <li key={product.id} className="flex gap-3 py-4">
-                <img src={product.images?.[0]} alt="" className="h-16 w-16 rounded-lg bg-gray-50 object-cover" />
-                <div className="flex-1">
-                  <p className="line-clamp-2 text-sm text-gray-900">{product.name}</p>
-                  <p className="mt-1 text-sm font-medium text-gray-900">{taka(product.price * quantity)}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <button onClick={() => setQuantity(product.id, quantity - 1)} className="rounded border border-gray-300 p-1" aria-label="Decrease">
-                      <Minus size={14} />
-                    </button>
-                    <span className="w-6 text-center text-sm">{quantity}</span>
-                    <button onClick={() => setQuantity(product.id, quantity + 1)} className="rounded border border-gray-300 p-1" aria-label="Increase">
-                      <Plus size={14} />
-                    </button>
-                    <button onClick={() => remove(product.id)} className="ml-auto p-1 text-gray-400 hover:text-red-600" aria-label="Remove">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {items.length > 0 && (
-          <div className="border-t border-gray-100 p-5">
-            <div className="mb-3 flex justify-between text-sm">
-              <span className="text-gray-600">Subtotal</span>
-              <span className="font-semibold text-gray-900">{taka(subtotal)}</span>
+    <Dialog
+      title={count > 0 ? `Your cart (${count})` : 'Your cart'}
+      onClose={onClose}
+      placement="right"
+      footer={
+        items.length > 0 && (
+          <div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-muted">Subtotal</span>
+              <span className="font-display text-2xl font-bold">{taka(subtotal)}</span>
             </div>
-            <button onClick={onCheckout} className="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-medium text-white hover:bg-blue-800">
-              Checkout
+            <p className="mt-1 text-xs text-muted">Delivery charge is added at checkout.</p>
+            <button onClick={onCheckout} className={`${button.primary} mt-4 h-12 w-full text-base`}>
+              Go to checkout
             </button>
           </div>
-        )}
-      </aside>
-    </div>
+        )
+      }
+    >
+      {items.length === 0 ? (
+        <EmptyState icon={<ShoppingBag size={22} />} title="Your cart is empty">
+          <p>Products you add will show up here.</p>
+          <button onClick={onClose} className={`${button.secondary} mt-4`}>
+            Keep shopping
+          </button>
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-line">
+          {items.map(({ product, quantity }) => (
+            <li key={product.id} className="flex gap-4 py-4 first:pt-0">
+              <ProductImage src={product.images?.[0]} alt="" className="h-20 w-20 shrink-0 rounded-xl" />
+              <div className="min-w-0 flex-1">
+                <a href={links.product(product.id)} onClick={onClose} className="line-clamp-2 text-sm font-semibold hover:text-signal" data-plain>
+                  {product.name}
+                </a>
+                <p className="mt-1 text-sm text-muted">{taka(product.price)} each</p>
+                <div className="mt-2 flex items-center justify-between">
+                  <Stepper value={quantity} max={product.stock} onChange={(n) => setQuantity(product.id, n)} label={product.name} />
+                  <button onClick={() => remove(product.id)} className={`${button.icon} text-muted hover:text-danger`} aria-label={`Remove ${product.name}`}>
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
   );
 }

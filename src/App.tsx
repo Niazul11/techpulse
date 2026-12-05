@@ -1,139 +1,171 @@
 import { useEffect, useState } from 'react';
+import { Heart } from 'lucide-react';
 import type { Product } from './types';
 import { useAuth } from './lib/auth';
-import { loadProducts, setWishlisted, watchWishlist } from './lib/store';
-import Header, { Page } from './components/Header';
+import { useCart } from './lib/cart';
+import { useToast } from './lib/toast';
+import { links, navigate, useRoute } from './lib/router';
+import { loadProducts, loadWishlist, setWishlisted } from './lib/store';
+import Header from './components/Header';
+import Footer from './components/Footer';
 import ProductCard from './components/ProductCard';
-import ProductDetails from './components/ProductDetails';
 import CartDrawer from './components/CartDrawer';
-import Checkout from './components/Checkout';
 import AuthModal from './components/AuthModal';
-import Modal from './components/Modal';
+import DisplayPanel from './components/DisplayPanel';
+import { button, EmptyState, ErrorText } from './components/ui';
 import Shop from './pages/Shop';
+import ProductPage from './pages/ProductPage';
+import CheckoutPage from './pages/CheckoutPage';
 import Orders, { SignInPrompt } from './pages/Orders';
 
 export default function App() {
+  const route = useRoute();
   const { user } = useAuth();
+  const { add } = useCart();
+  const toast = useToast();
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState<Page>('shop');
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
-  const [openProduct, setOpenProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [placedOrderId, setPlacedOrderId] = useState('');
+  const [displayOpen, setDisplayOpen] = useState(false);
 
   useEffect(() => {
-    loadProducts().then((list) => {
-      setProducts(list);
-      setLoading(false);
-    });
+    loadProducts()
+      .then(setProducts)
+      .catch(() => setLoadError('Products could not be loaded. Check your connection and refresh the page.'))
+      .finally(() => setLoading(false));
   }, []);
 
-  // The wishlist belongs to the signed-in user.
+  // The wishlist belongs to the signed-in customer.
   useEffect(() => {
     if (!user) {
       setSavedIds([]);
       return;
     }
-    return watchWishlist(user.uid, setSavedIds);
+    loadWishlist()
+      .then(setSavedIds)
+      .catch(() => setSavedIds([]));
   }, [user]);
+
+  function searchFor(text: string) {
+    setSearch(text);
+    if (route.name !== 'shop' || route.category) navigate(links.shop);
+  }
+
+  function addToCart(product: Product, quantity = 1) {
+    add(product, quantity);
+    toast(`${product.name.split(' (')[0]} added to cart`, { label: 'View cart', onClick: () => setCartOpen(true) });
+  }
 
   function toggleSave(product: Product) {
     if (!user) {
       setAuthOpen(true);
       return;
     }
-    setWishlisted(user.uid, product.id, !savedIds.includes(product.id));
+    // Update the heart straight away, and undo it if the server call fails.
+    const saved = !savedIds.includes(product.id);
+    const before = savedIds;
+    setSavedIds(saved ? [...savedIds, product.id] : savedIds.filter((id) => id !== product.id));
+    toast(saved ? 'Saved to your wishlist' : 'Removed from your wishlist');
+    setWishlisted(product.id, saved).catch(() => {
+      setSavedIds(before);
+      toast('Could not update your wishlist. Try again.');
+    });
   }
 
-  function startCheckout() {
-    setCartOpen(false);
-    if (user) setCheckoutOpen(true);
-    else setAuthOpen(true);
-  }
-
+  const current = route.name === 'product' ? products.find((p) => p.id === route.id) : undefined;
+  const related = current ? products.filter((p) => p.category === current.category && p.id !== current.id).slice(0, 4) : [];
   const saved = products.filter((p) => savedIds.includes(p.id));
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" data-plain className="sr-only-focusable fixed top-2 left-2 z-[70] rounded-lg bg-signal px-4 py-2 font-semibold text-on-signal">
+        Skip to main content
+      </a>
+
       <Header
+        route={route}
         search={search}
-        onSearch={setSearch}
-        onNavigate={setPage}
+        onSearch={searchFor}
         onOpenCart={() => setCartOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
+        onOpenDisplay={() => setDisplayOpen(true)}
         wishlistCount={savedIds.length}
       />
 
-      <main className="flex-1">
-        {page === 'shop' && (
-          <Shop products={products} loading={loading} search={search} savedIds={savedIds} onToggleSave={toggleSave} onOpen={setOpenProduct} />
-        )}
-
-        {page === 'wishlist' && (
-          <div className="mx-auto max-w-7xl px-4 py-8">
-            <h1 className="mb-6 text-2xl font-semibold text-gray-900">Wishlist</h1>
-            {!user ? (
-              <SignInPrompt text="Sign in to save products to your wishlist." onSignIn={() => setAuthOpen(true)} />
-            ) : saved.length === 0 ? (
-              <p className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">Tap the heart on a product to save it here.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {saved.map((p) => (
-                  <ProductCard key={p.id} product={p} saved onToggleSave={() => toggleSave(p)} onOpen={() => setOpenProduct(p)} />
-                ))}
-              </div>
-            )}
+      <main id="main" className="flex-1">
+        {loadError && (
+          <div className="mx-auto max-w-7xl px-4 pt-6">
+            <ErrorText message={loadError} />
           </div>
         )}
 
-        {page === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} />}
+        {route.name === 'shop' && (
+          <Shop
+            products={products}
+            loading={loading}
+            search={search}
+            category={route.category}
+            savedIds={savedIds}
+            onToggleSave={toggleSave}
+            onAdd={addToCart}
+          />
+        )}
+
+        {route.name === 'product' && (
+          <ProductPage key={route.id} product={current} loading={loading} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} />
+        )}
+
+        {route.name === 'wishlist' && (
+          <div className="mx-auto max-w-7xl px-4 py-8">
+            <h1 id="page-title" tabIndex={-1} className="text-3xl font-bold sm:text-4xl">
+              Wishlist
+            </h1>
+            <div className="mt-6">
+              {!user ? (
+                <SignInPrompt text="Sign in to see your saved products." onSignIn={() => setAuthOpen(true)} />
+              ) : saved.length === 0 ? (
+                <EmptyState icon={<Heart size={22} />} title="Nothing saved yet">
+                  <p>Tap the heart on any product to keep it here for later.</p>
+                  <a href={links.shop} className={`${button.primary} mt-4`} data-plain>
+                    Browse products
+                  </a>
+                </EmptyState>
+              ) : (
+                <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {saved.map((p) => (
+                    <li key={p.id} className="flex">
+                      <ProductCard product={p} saved onToggleSave={() => toggleSave(p)} onAdd={() => addToCart(p)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+
+        {route.name === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} />}
+        {route.name === 'checkout' && <CheckoutPage onSignIn={() => setAuthOpen(true)} />}
       </main>
 
-      <footer className="border-t border-gray-200 bg-white py-6 text-center text-sm text-gray-500">
-        TechPulse · Electronics shop demo · Cash on delivery across Bangladesh
-      </footer>
+      <Footer />
 
-      {openProduct && (
-        <ProductDetails
-          product={openProduct}
-          saved={savedIds.includes(openProduct.id)}
-          onToggleSave={() => toggleSave(openProduct)}
-          onClose={() => setOpenProduct(null)}
-        />
-      )}
-      {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} onCheckout={startCheckout} />}
-      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
-      {checkoutOpen && (
-        <Checkout
-          onClose={() => setCheckoutOpen(false)}
-          onPlaced={(id) => {
-            setCheckoutOpen(false);
-            setPlacedOrderId(id);
+      {cartOpen && (
+        <CartDrawer
+          onClose={() => setCartOpen(false)}
+          onCheckout={() => {
+            setCartOpen(false);
+            navigate(links.checkout);
           }}
         />
       )}
-      {placedOrderId && (
-        <Modal title="Order placed" onClose={() => setPlacedOrderId('')}>
-          <p className="text-sm text-gray-700">
-            Thank you! Your order <span className="font-medium">#{placedOrderId.slice(0, 8).toUpperCase()}</span> has been placed. You will pay
-            when it is delivered.
-          </p>
-          <button
-            onClick={() => {
-              setPlacedOrderId('');
-              setPage('orders');
-            }}
-            className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-          >
-            View my orders
-          </button>
-        </Modal>
-      )}
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
+      {displayOpen && <DisplayPanel onClose={() => setDisplayOpen(false)} />}
     </div>
   );
 }
