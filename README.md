@@ -119,6 +119,16 @@ cp .env.example .env        # set DATABASE_URL and JWT_SECRET
 npm run dev                 # http://localhost:3000, website and API together
 ```
 
+## Tests
+
+The tests need a local PostgreSQL database whose name contains `test`. They wipe it first, so they refuse any other database.
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:password@localhost:5432/techpulse_test npm test
+```
+
+They start the real API and check login, stock, totals taken from database prices, rollback when an item is out of stock, and two customers buying the last item at the same moment. GitHub Actions runs them on every push.
+
 ## Deploy on Vercel
 
 1. Import the repository on [vercel.com](https://vercel.com).
