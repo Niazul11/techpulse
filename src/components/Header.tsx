@@ -60,13 +60,10 @@ export default function Header({ route, search, onSearch, onOpenCart, onOpenAuth
 
   const searchBox = (
     <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full">
-      <label htmlFor="search" className="sr-only">
-        Search products
-      </label>
       <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden />
       <input
-        id="search"
         type="search"
+        aria-label="Search products"
         value={search}
         onChange={(e) => onSearch(e.target.value)}
         placeholder="Search phones, laptops, brands..."
