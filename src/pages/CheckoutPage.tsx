@@ -14,7 +14,7 @@ const ZONES: { value: DeliveryZone; label: string; detail: string }[] = [
   { value: 'outside', label: 'Outside Dhaka', detail: `${taka(DELIVERY_FEE.outside)}, 3 to 5 days` },
 ];
 
-export default function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
+export default function CheckoutPage({ onSignIn, onStockChange }: { onSignIn: () => void; onStockChange: () => Promise<void> }) {
   const { user } = useAuth();
   const { items, subtotal, clear } = useCart();
   const [form, setForm] = useState<CheckoutDetails>({
@@ -47,9 +47,11 @@ export default function CheckoutPage({ onSignIn }: { onSignIn: () => void }) {
       );
       clear();
       setPlaced(order);
+      onStockChange().catch(() => {}); // the order is placed; old stock numbers on screen do no harm
       requestAnimationFrame(() => document.getElementById('page-title')?.focus());
     } catch (err) {
       setError((err as Error).message);
+      await onStockChange().catch(() => {}); // an item may have sold out, so show the current stock
       setSaving(false);
     }
   }

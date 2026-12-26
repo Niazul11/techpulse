@@ -18,9 +18,18 @@ export const links = {
   checkout: '#/checkout',
 };
 
+// A badly encoded link (such as #/x/%) should open a normal page, not crash the app.
+function decode(text: string) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 function parse(hash: string): Route {
   const [page, param] = hash.replace(/^#\/?/, '').split('/');
-  if (page === 'product' && param) return { name: 'product', id: decodeURIComponent(param) };
+  if (page === 'product' && param) return { name: 'product', id: decode(param) };
   if (page === 'c' && param) return { name: 'shop', category: param as Category };
   if (page === 'wishlist' || page === 'orders' || page === 'checkout') return { name: page };
   return { name: 'shop' };

@@ -99,3 +99,37 @@ test('customers see only their own orders and wishlist', async () => {
   await call('DELETE', `/wishlist/${A}`, { token });
   assert.deepEqual((await call('GET', '/wishlist', { token })).body, []);
 });
+
+test('cancelling returns the stock once, only for the owner and only before packing', async () => {
+  await setStock(A, 5);
+  const cancel = (id: number, by = token) => call('POST', `/orders/${id}/cancel`, { token: by });
+  const { body } = await order([{ productId: A, quantity: 2 }]);
+  assert.equal(await stockOf(A), 3);
+  assert.equal((await cancel(body.id, other)).status, 404);
+
+  const clicks = await Promise.all([cancel(body.id), cancel(body.id), cancel(body.id)]);
+  assert.deepEqual(clicks.map((r) => r.status).sort(), [200, 409, 409]);
+  assert.equal(await stockOf(A), 5);
+
+  const packed = (await order([{ productId: A, quantity: 1 }])).body.id;
+  await query("UPDATE orders SET status = 'processing' WHERE id = $1", [packed]);
+  assert.equal((await cancel(packed)).status, 409);
+  assert.equal(await stockOf(A), 4);
+});
+
+test('broken JSON and a huge quantity are refused as bad requests', async () => {
+  assert.equal((await call('POST', '/auth/login', { raw: '{"email":' })).status, 400);
+  assert.equal((await order([{ productId: A, quantity: 9_000_000_000 }])).status, 400);
+});
+
+test('the same email registered twice at once makes one account', async () => {
+  const body = { name: 'Twin', email: 'twin@example.com', password: 'secret1' };
+  const results = await Promise.all([1, 2, 3].map(() => call('POST', '/auth/register', { body })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409, 409]);
+});
+
+test('after 10 wrong passwords even the right one has to wait', async () => {
+  const login = (password: string) => call('POST', '/auth/login', { body: { email: 'second@example.com', password } });
+  for (let i = 0; i < 10; i++) assert.equal((await login('wrong')).status, 401);
+  assert.equal((await login('secret1')).status, 429);
+});

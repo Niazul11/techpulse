@@ -10,6 +10,8 @@ export const loadMyOrders = () => api<Order[]>('/orders');
 export const placeOrder = (details: CheckoutDetails, items: { productId: string; quantity: number }[]) =>
   api<{ id: number; total: number }>('/orders', { method: 'POST', body: { ...details, items } });
 
+export const cancelOrder = (id: number) => api(`/orders/${id}/cancel`, { method: 'POST' });
+
 export const loadWishlist = () => api<string[]>('/wishlist');
 
 export const setWishlisted = (productId: string, saved: boolean) =>

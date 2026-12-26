@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { LogIn, Package } from 'lucide-react';
 import type { Order, OrderStatus } from '../types';
 import { useAuth } from '../lib/auth';
-import { loadMyOrders } from '../lib/store';
+import { cancelOrder, loadMyOrders } from '../lib/store';
 import { shortDate, taka } from '../lib/format';
 import { links } from '../lib/router';
+import { useToast } from '../lib/toast';
 import { button, EmptyState, ErrorText, ProductImage } from '../components/ui';
 
 const STATUS: Record<OrderStatus, { label: string; className: string }> = {
@@ -15,10 +16,24 @@ const STATUS: Record<OrderStatus, { label: string; className: string }> = {
   cancelled: { label: 'Cancelled', className: 'bg-sunken text-muted' },
 };
 
-export default function Orders({ onSignIn }: { onSignIn: () => void }) {
+export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void; onCancelled: () => Promise<void> }) {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState('');
+  const toast = useToast();
+
+  async function cancel(order: Order) {
+    if (!window.confirm(`Cancel order #${order.id}?`)) return;
+    try {
+      await cancelOrder(order.id);
+      toast(`Order #${order.id} cancelled`);
+    } catch (err) {
+      toast((err as Error).message);
+    }
+    // Read the orders again, so the status on screen is the one in the database.
+    loadMyOrders().then(setOrders).catch((err) => setError(err.message));
+    onCancelled().catch(() => {});
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -79,6 +94,13 @@ export default function Orders({ onSignIn }: { onSignIn: () => void }) {
                     <span className="text-muted">Cash on delivery, delivery {taka(order.deliveryFee)}</span>
                     <span className="font-semibold">Total {taka(order.total)}</span>
                   </div>
+                  {order.status === 'pending' && (
+                    <div className="border-t border-line px-5 py-3 text-right">
+                      <button onClick={() => cancel(order)} className={button.quiet} aria-label={`Cancel order ${order.id}`}>
+                        Cancel order
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}

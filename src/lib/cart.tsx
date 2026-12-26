@@ -1,5 +1,6 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import type { CartItem, Product } from '../types';
+import { parseCart, refreshCart } from './refresh-cart';
 
 const STORAGE_KEY = 'techpulse-cart';
 
@@ -11,21 +12,18 @@ interface CartValue {
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  refresh: (products: Product[]) => boolean; // true when a price or quantity changed
 }
 
 const CartContext = createContext<CartValue | null>(null);
 
-function loadCart(): CartItem[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-  } catch {
-    return [];
-  }
-}
-
 // The cart is kept in the browser (localStorage), so it survives a page refresh.
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(loadCart);
+  const [items, setItems] = useState<CartItem[]>(() => parseCart(localStorage.getItem(STORAGE_KEY)));
+
+  // refresh() runs after a request, so it needs the cart as it is then, not as it was when the request started.
+  const latest = useRef(items);
+  latest.current = items;
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -56,6 +54,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setQuantity,
     remove: (productId) => setItems((list) => list.filter((item) => item.product.id !== productId)),
     clear: () => setItems([]),
+    refresh(products) {
+      const fresh = refreshCart(latest.current, products);
+      setItems(fresh.items);
+      return fresh.changed;
+    },
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

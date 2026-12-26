@@ -21,7 +21,7 @@ import Orders, { SignInPrompt } from './pages/Orders';
 export default function App() {
   const route = useRoute();
   const { user } = useAuth();
-  const { add } = useCart();
+  const { add, refresh } = useCart();
   const toast = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -34,9 +34,15 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
 
+  // Loads the current prices and stock, and brings the saved cart up to date with them.
+  const reloadProducts = () =>
+    loadProducts().then((list) => {
+      setProducts(list);
+      if (refresh(list)) toast('Prices or stock changed, so your cart was updated');
+    });
+
   useEffect(() => {
-    loadProducts()
-      .then(setProducts)
+    reloadProducts()
       .catch(() => setLoadError('Products could not be loaded. Check your connection and refresh the page.'))
       .finally(() => setLoading(false));
   }, []);
@@ -149,8 +155,8 @@ export default function App() {
           </div>
         )}
 
-        {route.name === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} />}
-        {route.name === 'checkout' && <CheckoutPage onSignIn={() => setAuthOpen(true)} />}
+        {route.name === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} onCancelled={reloadProducts} />}
+        {route.name === 'checkout' && <CheckoutPage onSignIn={() => setAuthOpen(true)} onStockChange={reloadProducts} />}
       </main>
 
       <Footer />

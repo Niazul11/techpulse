@@ -1,7 +1,10 @@
 import { Router, Response } from 'express';
-import { pool, query } from '../db.js';
+import { query, transaction } from '../db.js';
+import { RequestError } from '../errors.js';
 import { AuthRequest } from '../auth.js';
 import { DELIVERY_FEE } from '../../src/data/categories.js';
+
+const MAX_QUANTITY = 1000;
 
 export const ordersRouter = Router();
 
@@ -30,12 +33,13 @@ ordersRouter.get('/', async (req: AuthRequest, res: Response) => {
 // inside one transaction so two customers cannot buy the last item at the same time.
 ordersRouter.post('/', async (req: AuthRequest, res: Response) => {
   const { fullName, phone, address, district, division, deliveryZone } = req.body ?? {};
-  const items: { productId: string; quantity: number }[] = Array.isArray(req.body?.items) ? req.body.items : [];
+  const items: OrderLine[] = Array.isArray(req.body?.items) ? req.body.items : [];
 
   if (items.length === 0) return res.status(400).json({ error: 'Your cart is empty' });
   if (items.some((i) => typeof i?.productId !== 'string' || !Number.isInteger(i.quantity) || i.quantity < 1)) {
     return res.status(400).json({ error: 'Each item needs a product and a quantity of at least 1' });
   }
+  if (items.some((i) => i.quantity > MAX_QUANTITY)) return res.status(400).json({ error: 'That quantity is too large' });
   if (new Set(items.map((i) => i.productId)).size !== items.length) return res.status(400).json({ error: 'Each product should appear once' });
   if (![fullName, address, district, division].every((v) => typeof v === 'string' && v.trim())) {
     return res.status(400).json({ error: 'Please fill in your name and full address' });
@@ -45,48 +49,61 @@ ordersRouter.post('/', async (req: AuthRequest, res: Response) => {
   }
   if (deliveryZone !== 'dhaka' && deliveryZone !== 'outside') return res.status(400).json({ error: 'Please choose a delivery area' });
 
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-
+  const deliveryFee = DELIVERY_FEE[deliveryZone as 'dhaka' | 'outside'];
+  const order = await transaction(async (q) => {
     let subtotal = 0;
     const lines: { id: string; name: string; price: number; quantity: number }[] = [];
     // Same order every time, so two orders never wait on each other's rows.
-    for (const item of [...items].sort((a, b) => a.productId.localeCompare(b.productId))) {
+    for (const item of inFixedOrder(items)) {
       // Reduce stock only if enough is left; no row back means it was not.
-      const { rows } = await client.query(
+      const [product] = await q(
         'UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1 RETURNING id, name, price',
         [item.quantity, item.productId],
       );
-      if (rows.length === 0) {
-        await client.query('ROLLBACK');
-        return res.status(409).json({ error: 'Some items are out of stock or no longer available. Please update your cart.' });
-      }
-      lines.push({ ...rows[0], quantity: item.quantity });
-      subtotal += rows[0].price * item.quantity;
+      if (!product) throw new RequestError(409, 'Some items are out of stock or no longer available. Your cart has been updated.');
+      lines.push({ ...product, quantity: item.quantity });
+      subtotal += product.price * item.quantity;
     }
 
-    const deliveryFee = DELIVERY_FEE[deliveryZone as 'dhaka' | 'outside'];
-    const { rows } = await client.query(
+    const total = subtotal + deliveryFee;
+    const [{ id }] = await q(
       `INSERT INTO orders (customer_id, customer_name, phone, address, district, division, delivery_zone, subtotal, delivery_fee, total)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [req.customer!.id, fullName.trim(), phone, address.trim(), district.trim(), division, deliveryZone, subtotal, deliveryFee, subtotal + deliveryFee],
+      [req.customer!.id, fullName.trim(), phone, address.trim(), district.trim(), division, deliveryZone, subtotal, deliveryFee, total],
     );
-    const orderId = rows[0].id;
-
     for (const line of lines) {
-      await client.query(
+      await q(
         'INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity) VALUES ($1, $2, $3, $4, $5)',
-        [orderId, line.id, line.name, line.price, line.quantity],
+        [id, line.id, line.name, line.price, line.quantity],
       );
     }
-
-    await client.query('COMMIT');
-    res.status(201).json({ id: orderId, total: subtotal + deliveryFee });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+    return { id, total };
+  });
+  res.status(201).json(order);
 });
+
+// Cancels an order that has not been packed yet and puts its items back in stock.
+ordersRouter.post('/:id/cancel', async (req: AuthRequest, res: Response) => {
+  if (!/^\d{1,9}$/.test(String(req.params.id))) return res.status(404).json({ error: 'Order not found' });
+
+  await transaction(async (q) => {
+    // The lock makes a second click wait, so the stock cannot be returned twice.
+    const [order] = await q('SELECT status FROM orders WHERE id = $1 AND customer_id = $2 FOR UPDATE', [req.params.id, req.customer!.id]);
+    if (!order) throw new RequestError(404, 'Order not found');
+    if (order.status !== 'pending') throw new RequestError(409, 'This order can no longer be cancelled');
+
+    const items = await q<OrderLine>('SELECT product_id AS "productId", quantity FROM order_items WHERE order_id = $1', [req.params.id]);
+    for (const item of inFixedOrder(items)) {
+      await q('UPDATE products SET stock = stock + $1 WHERE id = $2', [item.quantity, item.productId]);
+    }
+    await q("UPDATE orders SET status = 'cancelled' WHERE id = $1", [req.params.id]);
+  });
+  res.json({ status: 'cancelled' });
+});
+
+interface OrderLine {
+  productId: string;
+  quantity: number;
+}
+
+const inFixedOrder = (items: OrderLine[]) => [...items].sort((a, b) => a.productId.localeCompare(b.productId));
