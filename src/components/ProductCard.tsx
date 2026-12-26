@@ -1,16 +1,18 @@
 import { Heart, ShoppingBag } from 'lucide-react';
 import type { Product } from '../types';
 import { links } from '../lib/router';
+import { modelName } from '../lib/versions';
 import { discountPercent, Price, ProductImage, StockNote } from './ui';
 
 interface Props {
   product: Product;
+  versions?: number;
   saved: boolean;
   onToggleSave: () => void;
   onAdd: () => void;
 }
 
-export default function ProductCard({ product, saved, onToggleSave, onAdd }: Props) {
+export default function ProductCard({ product, versions = 1, saved, onToggleSave, onAdd }: Props) {
   const discount = discountPercent(product);
 
   return (
@@ -38,11 +40,12 @@ export default function ProductCard({ product, saved, onToggleSave, onAdd }: Pro
         <h3 className="mt-0.5 line-clamp-2 font-sans text-sm leading-snug font-semibold">
           {/* The link covers the whole card, so the card is easy to tap. */}
           <a href={links.product(product.id)} data-plain className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-signal">
-            {product.name}
+            {versions > 1 ? modelName(product) : product.name}
           </a>
         </h3>
-        <div className="mt-1.5">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2">
           <StockNote stock={product.stock} />
+          {versions > 1 && <span className="text-sm text-muted">{versions} versions</span>}
         </div>
         <div className="mt-auto pt-3">
           <Price product={product} />

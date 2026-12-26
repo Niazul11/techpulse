@@ -9,10 +9,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 168999,
     "mrp": 179999,
-    "images": [
-      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-01.svg"],
     "stock": 8,
     "warranty": "1 Year Apple Official Warranty",
     "description": "Forged in aerospace titanium and featuring the groundbreaking A17 Pro 3nm chip, customizable Action button, and 48MP Pro camera with 5x telephoto optical zoom.",
@@ -33,10 +30,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 194999,
     "mrp": 205000,
-    "images": [
-      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-01b.svg"],
     "stock": 4,
     "warranty": "1 Year Apple Official Warranty",
     "description": "Forged in titanium and featuring the groundbreaking A17 Pro chip, 512GB high-speed NVMe storage, and 48MP Pro camera system with ProRes video capture.",
@@ -57,10 +51,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 158999,
     "mrp": 168000,
-    "images": [
-      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-01c.svg"],
     "stock": 6,
     "warranty": "1 Year Apple International Warranty (HN/A)",
     "description": "Direct Indian market import version with physical SIM tray + eSIM support. 100% factory unlocked with 1 Year international Apple warranty.",
@@ -81,10 +72,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 94999,
     "mrp": 102000,
-    "images": [
-      "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-01d.svg"],
     "stock": 14,
     "warranty": "1 Year Apple Official Warranty",
     "description": "Featuring the Dynamic Island, 48MP Main camera with 2x Telephoto, and USB-C in a durable color-infused glass and aluminum design.",
@@ -105,10 +93,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 154999,
     "mrp": 165000,
-    "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-02.svg"],
     "stock": 12,
     "warranty": "1 Year Samsung Official Warranty",
     "description": "Galaxy AI is here. Circle to Search, Live Call Translation, Note Assist, 200MP Quad Tele camera system, and integrated S-Pen stylus in a titanium frame.",
@@ -129,10 +114,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 174999,
     "mrp": 185000,
-    "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-02b.svg"],
     "stock": 5,
     "warranty": "1 Year Samsung Official Warranty",
     "description": "Higher storage configuration of Galaxy S24 Ultra with 512GB UFS 4.0 storage, Snapdragon 8 Gen 3, and 200MP Quad Tele camera system.",
@@ -153,9 +135,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 138999,
     "mrp": 148000,
-    "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-02c.svg"],
     "stock": 9,
     "warranty": "1 Year Seller Service Warranty",
     "description": "Indian retail import unit with Snapdragon 8 Gen 3 for Galaxy, dual physical SIM slots, full Samsung Knox security, and complete 5G network band support in Bangladesh.",
@@ -176,9 +156,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 46999,
     "mrp": 49999,
-    "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-02d.svg"],
     "stock": 16,
     "warranty": "1 Year Samsung Official Warranty",
     "description": "Premium metal frame design with 6.6-inch FHD+ Super AMOLED 120Hz display, Exynos 1480 with AMD Xclipse GPU, and IP67 dust/water resistance.",
@@ -199,9 +177,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 23999,
     "mrp": 25999,
-    "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-02e.svg"],
     "stock": 20,
     "warranty": "1 Year Samsung Official Warranty",
     "description": "6.5-inch Super AMOLED 90Hz display with Vision Booster, 50MP triple camera system, MediaTek Dimensity 6100+ 5G chip, and massive 5000mAh battery.",
@@ -222,10 +198,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 92999,
     "mrp": 99000,
-    "images": [
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1565849904461-04a58ad377e0?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-06.svg"],
     "stock": 7,
     "warranty": "1 Year International Warranty",
     "description": "Engineered by Google with Google Tensor G3 and advanced Gemini AI on-device. Best Take, Magic Editor, Pro Camera controls, and thermometer sensor.",
@@ -246,9 +219,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 54999,
     "mrp": 59000,
-    "images": [
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-06b.svg"],
     "stock": 11,
     "warranty": "1 Year Warranty",
     "description": "Delivers Google flagship AI features at an accessible price. Tensor G3 chip, 120Hz Actua display, 64MP dual rear cameras, and 7 years of OS updates.",
@@ -269,9 +240,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 88999,
     "mrp": 95000,
-    "images": [
-      "https://images.unsplash.com/photo-1565849904461-04a58ad377e0?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-07.svg"],
     "stock": 8,
     "warranty": "1 Year Official Warranty",
     "description": "Flagship killer performance with Snapdragon 8 Gen 3, 4th Gen Hasselblad Camera system, 2K 120Hz ProXDR display, and blazing 100W SUPERVOOC charging.",
@@ -292,9 +261,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 58999,
     "mrp": 63000,
-    "images": [
-      "https://images.unsplash.com/photo-1565849904461-04a58ad377e0?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-07b.svg"],
     "stock": 14,
     "warranty": "1 Year Service Warranty",
     "description": "Smooth beyond belief. Powered by Snapdragon 8 Gen 2 with massive 5500mAh battery, 100W charging, and 1.5K 120Hz 4th Gen LTPO ProXDR display.",
@@ -315,10 +282,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 139999,
     "mrp": 149999,
-    "images": [
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-03.svg"],
     "stock": 5,
     "warranty": "1 Year Xiaomi Official Warranty",
     "description": "Co-engineered with Leica. Features 1-inch Sony LYT-900 main sensor with stepless variable aperture and Snapdragon 8 Gen 3 chipset running Xiaomi HyperOS Global.",
@@ -339,10 +303,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 34999,
     "mrp": 37999,
-    "images": [
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-05.svg"],
     "stock": 18,
     "warranty": "1 Year Official Warranty",
     "description": "Features 200MP camera with OIS, 1.5K 120Hz AMOLED curved display, Snapdragon 7s Gen 2 processor, and 67W turbo charging.",
@@ -363,9 +324,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 21999,
     "mrp": 23999,
-    "images": [
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-05b.svg"],
     "stock": 24,
     "warranty": "1 Year Xiaomi Official Warranty",
     "description": "108MP ultra-clear triple camera, 120Hz FHD+ AMOLED ultra-thin bezel screen, Snapdragon 685 processor, and 33W fast charging with 5000mAh battery.",
@@ -386,10 +345,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 68999,
     "mrp": 74999,
-    "images": [
-      "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-04.svg"],
     "stock": 7,
     "warranty": "1 Year Official Warranty",
     "description": "Upgraded Glyph Interface, Snapdragon 8+ Gen 1 chipset, 50MP Sony IMX890 dual cameras, and Nothing OS 2.5 with custom widgets.",
@@ -410,9 +366,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "smartphones",
     "price": 38500,
     "mrp": 41000,
-    "images": [
-      "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-sp-04b.svg"],
     "stock": 15,
     "warranty": "1 Year Official Warranty",
     "description": "Iconic transparent Glyph Interface design powered by custom Dimensity 7200 Pro processor and dynamic 120Hz flexible AMOLED screen.",
@@ -433,10 +387,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 172999,
     "mrp": 185000,
-    "images": [
-      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-01.svg"],
     "stock": 6,
     "warranty": "1 Year Apple International Warranty",
     "description": "Superlight unibody aluminum design with up to 18 hours battery life, Liquid Retina display, MagSafe 3 charging, and hardware-accelerated ray tracing.",
@@ -456,10 +407,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 265000,
     "mrp": 280000,
-    "images": [
-      "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-01b.svg"],
     "stock": 4,
     "warranty": "1 Year Apple Official Warranty",
     "description": "Extreme workstation performance with Apple M3 Pro 11-core CPU, 14-core GPU, Liquid Retina XDR 120Hz mini-LED display, and all-day battery life.",
@@ -479,9 +427,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 245000,
     "mrp": 260000,
-    "images": [
-      "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-02.svg"],
     "stock": 3,
     "warranty": "2 Years Global Warranty",
     "description": "Ultra-slim CNC aluminum chassis housing AMD Ryzen 9 AI processor, NVIDIA RTX 4070 graphics, and a 3K 120Hz ROG Nebula OLED display.",
@@ -501,9 +447,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 162000,
     "mrp": 172000,
-    "images": [
-      "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-02b.svg"],
     "stock": 6,
     "warranty": "2 Years International Warranty",
     "description": "Sleek premium ultrabook featuring Intel Core Ultra 7 with Intel AI Boost NPU, Intel Arc Graphics, and a vibrant 3K 120Hz Lumina OLED touchscreen.",
@@ -523,9 +467,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 158999,
     "mrp": 168000,
-    "images": [
-      "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-03.svg"],
     "stock": 9,
     "warranty": "2 Years Official Warranty",
     "description": "Engineered for gaming and content creation with Legion ColdFront 5.0 cooling, 16-inch WQXGA 165Hz IPS display, and full TGP RTX graphics.",
@@ -545,9 +487,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 215000,
     "mrp": 229000,
-    "images": [
-      "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-04.svg"],
     "stock": 5,
     "warranty": "2 Years Dell Official Warranty",
     "description": "Futuristic seamless glass touchpad with capacitive touch function row, zero-lattice keyboard, and stunning 3.5K OLED InfinityEdge display.",
@@ -567,9 +507,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 139999,
     "mrp": 148000,
-    "images": [
-      "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-05.svg"],
     "stock": 8,
     "warranty": "2 Years HP Official Warranty",
     "description": "High performance gaming laptop powered by AMD Zen 4 Ryzen 7 and RTX 4060 with OMEN Tempest Cooling and 16.1-inch FHD 144Hz IPS display.",
@@ -589,9 +527,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "laptops",
     "price": 169999,
     "mrp": 178000,
-    "images": [
-      "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-lp-06.svg"],
     "stock": 7,
     "warranty": "2 Years Acer Official Warranty",
     "description": "High-octane esports gaming laptop with 14th Gen Intel Core i7-14700HX, NVIDIA GeForce RTX 4060, 5th Gen AeroBlade 3D metal fans, and 16-inch WQXGA 165Hz display.",
@@ -611,10 +547,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 18500,
     "mrp": 20000,
-    "images": [
-      "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ram-01.svg"],
     "stock": 22,
     "warranty": "Lifetime Product Warranty",
     "description": "Optimized for Intel XMP 3.0 & AMD EXPO with dynamic ten-zone panoramic RGB lighting and ultra-low latency CL30 timings for high-FPS competitive gaming.",
@@ -633,10 +566,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 19800,
     "mrp": 21500,
-    "images": [
-      "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ram-02.svg"],
     "stock": 15,
     "warranty": "Lifetime Warranty",
     "description": "Flagship DDR5 memory engineered for ultra-high performance on Intel & AMD platforms. Sleek dual-texture aluminum heatspreader with customizable RGB light bar.",
@@ -654,9 +584,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 6999,
     "mrp": 7600,
-    "images": [
-      "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ram-03.svg"],
     "stock": 35,
     "warranty": "Lifetime Product Warranty",
     "description": "Plug N Play automatic overclocking at 5600MHz with low-profile aggressive heat spreader design for next-gen gaming builds.",
@@ -674,9 +602,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 16900,
     "mrp": 18500,
-    "images": [
-      "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ram-04.svg"],
     "stock": 12,
     "warranty": "Lifetime Warranty",
     "description": "Stealth aircraft inspired angular heat sink with 120-degree ultra-wide luminous RGB lighting and strengthened PMIC cooling design.",
@@ -694,9 +620,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 52999,
     "mrp": 56000,
-    "images": [
-      "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-cpu-01.svg"],
     "stock": 14,
     "warranty": "3 Years Official Warranty",
     "description": "20 Cores (8 Performance + 12 Efficient) and 28 Threads. Max Turbo frequency up to 5.6 GHz with LGA1700 socket support and integrated Intel UHD 770 Graphics.",
@@ -714,9 +638,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 54500,
     "mrp": 58000,
-    "images": [
-      "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-cpu-02.svg"],
     "stock": 9,
     "warranty": "3 Years Official Warranty",
     "description": "The undisputed king of PC gaming CPUs. Features 2nd generation AMD 3D V-Cache technology with massive 104MB total cache on the AM5 socket.",
@@ -734,9 +656,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 94500,
     "mrp": 99000,
-    "images": [
-      "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-gpu-01.svg"],
     "stock": 4,
     "warranty": "3 Years Replacement Warranty",
     "description": "Powered by Ada Lovelace architecture, DLSS 3.5, Axial-tech dual-ball bearing fans, and military-grade 20K capacitors for bulletproof gaming stability.",
@@ -755,9 +675,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 58500,
     "mrp": 62000,
-    "images": [
-      "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-gpu-02.svg"],
     "stock": 7,
     "warranty": "3 Years Official Warranty",
     "description": "TWIN FROZR 9 thermal design with TORX Fan 5.0, nickel-plated copper baseplate, and subtle Mystic Light RGB illumination for 1080p/1440p max settings.",
@@ -776,9 +694,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 76500,
     "mrp": 81000,
-    "images": [
-      "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-gpu-03.svg"],
     "stock": 5,
     "warranty": "3 Years Official Warranty",
     "description": "Powered by AMD RDNA 3 architecture featuring 16GB high-capacity VRAM, WINDFORCE cooling with 3x alternate spinning fans, and dual BIOS.",
@@ -797,9 +713,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 24500,
     "mrp": 27000,
-    "images": [
-      "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ssd-01.svg"],
     "stock": 16,
     "warranty": "5 Years Official Warranty",
     "description": "Blazing sequential read speeds up to 7,450 MB/s and writes up to 6,900 MB/s. Equipped with sleek heatsink compatible with PlayStation 5 and high-end desktop PCs.",
@@ -817,9 +731,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 13500,
     "mrp": 14800,
-    "images": [
-      "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ssd-02.svg"],
     "stock": 20,
     "warranty": "5 Years Official Warranty",
     "description": "Crush load times and slash throttling with speeds up to 7,300 MB/s and WD_BLACK Dashboard Game Mode 2.0.",
@@ -837,9 +749,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 21999,
     "mrp": 23500,
-    "images": [
-      "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-ssd-03.svg"],
     "stock": 14,
     "warranty": "5 Years Official Warranty",
     "description": "Fuel your system performance with up to 7,400MB/s sequential reads and 7,000MB/s writes. Engineered with Micron 232-layer TLC NAND for content creators and hardcore gamers.",
@@ -857,9 +767,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "pc-components",
     "price": 18500,
     "mrp": 20000,
-    "images": [
-      "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-pc-cool-01.svg"],
     "stock": 9,
     "warranty": "6 Years NZXT Official Warranty",
     "description": "Premium liquid cooler with 1.54-inch square LCD screen for displaying real-time system temps or custom GIFs, Asetek 7th gen pump, and quiet F120 RGB Core fans.",
@@ -877,9 +785,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "monitors",
     "price": 43500,
     "mrp": 47000,
-    "images": [
-      "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-mon-01.svg"],
     "stock": 7,
     "warranty": "3 Years Official Warranty",
     "description": "Quantum Dot display technology delivers color accuracy (98% DCI-P3) with 180Hz refresh rate and 0.5ms response time.",
@@ -898,9 +804,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "monitors",
     "price": 38999,
     "mrp": 42000,
-    "images": [
-      "https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-mon-02.svg"],
     "stock": 11,
     "warranty": "3 Years Official Warranty",
     "description": "NVIDIA G-Sync Compatible & AMD FreeSync Premium display featuring HDR10 support, 99% sRGB color gamut, and 1ms MBR.",
@@ -919,9 +823,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "monitors",
     "price": 46999,
     "mrp": 49999,
-    "images": [
-      "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-mon-03.svg"],
     "stock": 6,
     "warranty": "3 Years Official Warranty",
     "description": "ELMB Sync technology eliminates ghosting and tearing. Features 133% sRGB, DisplayHDR 400, and integrated mobile phone groove on stand.",
@@ -940,9 +842,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "monitors",
     "price": 34999,
     "mrp": 38000,
-    "images": [
-      "https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-mon-04.svg"],
     "stock": 10,
     "warranty": "3 Years Official Warranty",
     "description": "Immersive 1000R deep curved screen matching the human field of view. QHD resolution with AMD FreeSync and HDR10 for crystal-clear gaming.",
@@ -961,9 +861,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "monitors",
     "price": 49500,
     "mrp": 53000,
-    "images": [
-      "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-mon-05.svg"],
     "stock": 5,
     "warranty": "3 Years BenQ Official Warranty",
     "description": "Immersive 165Hz IPS display with HDRi intelligent optimization, 95% DCI-P3 color gamut, and integrated 2.1 channel treVolo speaker system with 5W subwoofer.",
@@ -982,10 +880,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "audio",
     "price": 39500,
     "mrp": 43000,
-    "images": [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-au-01.svg"],
     "stock": 10,
     "warranty": "1 Year Brand Warranty",
     "description": "Industry-leading noise canceling with 8 microphones, Auto NC Optimizer, custom 30mm driver unit, crystal clear hands-free calling, and 30-hour battery life.",
@@ -1003,10 +898,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "audio",
     "price": 29999,
     "mrp": 32500,
-    "images": [
-      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-au-02.svg"],
     "stock": 18,
     "warranty": "1 Year Official Warranty",
     "description": "Powered by the Apple H2 chip, offering up to 2x more Active Noise Cancellation, Adaptive Audio, Personalized Spatial Audio, and precision finding MagSafe Case.",
@@ -1024,10 +916,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "audio",
     "price": 47500,
     "mrp": 52000,
-    "images": [
-      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-au-03.svg"],
     "stock": 6,
     "warranty": "1 Year Brand Warranty",
     "description": "World-class active noise cancellation paired with revolutionary Bose Immersive Audio spatialized sound, CustomTune acoustic calibration, and lush comfort.",
@@ -1045,9 +934,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "audio",
     "price": 9999,
     "mrp": 11500,
-    "images": [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-au-04.svg"],
     "stock": 24,
     "warranty": "18 Months Warranty",
     "description": "2X stronger voice reduction with upgraded noise cancelling structure. 40mm customized dynamic drivers with Hi-Res Wireless audio and 55 hours playtime.",
@@ -1065,10 +952,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "audio",
     "price": 48999,
     "mrp": 52000,
-    "images": [
-      "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-au-05.svg"],
     "stock": 8,
     "warranty": "1 Year Brand Warranty",
     "description": "Iconic Marshall rock-and-roll design featuring a wider soundstage than its predecessor, outward-angled tweeters, dynamic loudness, and Bluetooth 5.2.",
@@ -1085,9 +969,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "wearables",
     "price": 52999,
     "mrp": 57000,
-    "images": [
-      "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-wa-01.svg"],
     "stock": 7,
     "warranty": "1 Year Official Warranty",
     "description": "S9 SiP enables a magic new way to use your watch without touching the screen using Double Tap gesture. 2000 nits display and advanced health sensor metrics.",
@@ -1105,9 +987,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "wearables",
     "price": 36999,
     "mrp": 41000,
-    "images": [
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-wa-02.svg"],
     "stock": 12,
     "warranty": "1 Year Official Warranty",
     "description": "Features the beloved rotating physical bezel, sapphire crystal display glass, advanced sleep coaching, ECG monitoring, and BIA body composition analysis.",
@@ -1125,9 +1005,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "wearables",
     "price": 58500,
     "mrp": 63000,
-    "images": [
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-wa-03.svg"],
     "stock": 6,
     "warranty": "2 Years Garmin Official Warranty",
     "description": "Brilliant AMOLED touchscreen display with training readiness score, multi-band GNSS GPS tracking, HRV status, and up to 13 days of battery life.",
@@ -1145,10 +1023,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "accessories",
     "price": 13999,
     "mrp": 15500,
-    "images": [
-      "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-ac-01.svg"],
     "stock": 25,
     "warranty": "18 Months Warranty",
     "description": "Ultra-powerful 140W two-way charging with 24,000mAh battery capacity. Dynamic smart digital display shows output power and battery health in real-time.",
@@ -1166,9 +1041,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "accessories",
     "price": 9800,
     "mrp": 11000,
-    "images": [
-      "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-ac-02.svg"],
     "stock": 16,
     "warranty": "1 Year Warranty",
     "description": "75% compact layout wireless mechanical keyboard with dual Mac and Windows OS compatibility, hot-swappable tactile switches, and Bluetooth 5.1.",
@@ -1185,9 +1058,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "accessories",
     "price": 11500,
     "mrp": 12800,
-    "images": [
-      "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-ac-03.svg"],
     "stock": 18,
     "warranty": "1 Year Official Warranty",
     "description": "The master of productivity. 8,000 DPI track-on-glass sensor, MagSpeed electromagnetic scroll wheel, quiet clicks, and cross-computer Logitech Flow.",
@@ -1204,9 +1075,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "accessories",
     "price": 14999,
     "mrp": 16500,
-    "images": [
-      "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-ac-04.svg"],
     "stock": 8,
     "warranty": "2 Years Razer Warranty",
     "description": "63g ultra-lightweight esports ergonomic form factor equipped with Focus Pro 30K Optical Sensor and Gen-3 Optical Mouse Switches.",
@@ -1223,9 +1092,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     "category": "accessories",
     "price": 28500,
     "mrp": 31000,
-    "images": [
-      "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=1000&q=80"
-    ],
+    "images": ["/products/prod-ac-05.svg"],
     "stock": 7,
     "warranty": "2 Years Official Warranty",
     "description": "World fastest gaming keyboard with adjustable actuation switches (0.2mm to 3.8mm), Quantum 2.0 dual wireless, and smart OLED display for settings on-the-fly.",

@@ -4,6 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import type { Product } from '../types';
 import { taka } from '../lib/format';
 import { links } from '../lib/router';
+import { modelName } from '../lib/versions';
 import { discountPercent, ProductImage } from './ui';
 
 export function pickSpotlight(products: Product[]): Product[] {
@@ -41,7 +42,7 @@ export default function Spotlight({ picks, onAdd }: { picks: Product[]; onAdd: (
         <div>
           <p className="text-sm font-medium text-night-muted">Best price this week</p>
           <h2 id="spotlight-title" className="mt-3 max-w-xl text-3xl leading-[1.05] font-bold sm:text-5xl">
-            {product.name.split(' (')[0]}
+            {modelName(product)}
           </h2>
           {specs.length > 0 && (
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="Key specs">
@@ -68,7 +69,7 @@ export default function Spotlight({ picks, onAdd }: { picks: Product[]; onAdd: (
           </div>
         </div>
 
-        <ProductImage src={product.images?.[0]} alt={product.name} className="aspect-[16/10] w-full rounded-2xl md:aspect-[5/4]" />
+        <ProductImage src={product.images?.[0]} alt={product.name} className="aspect-[4/3] w-full rounded-2xl md:aspect-[5/4]" />
       </div>
 
       {picks.length > 1 && (
@@ -82,7 +83,7 @@ export default function Spotlight({ picks, onAdd }: { picks: Product[]; onAdd: (
             >
               <ProductImage src={p.images?.[0]} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{p.name.split(' (')[0]}</span>
+                <span className="block truncate text-sm font-semibold">{modelName(p)}</span>
                 <span className="text-xs text-night-muted">{taka(p.price)}</span>
               </span>
             </button>

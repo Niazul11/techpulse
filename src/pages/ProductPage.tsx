@@ -4,19 +4,21 @@ import type { Product } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { specLabel, taka } from '../lib/format';
 import { links } from '../lib/router';
+import { versionName } from '../lib/versions';
 import ProductCard from '../components/ProductCard';
 import { button, discountPercent, EmptyState, Price, ProductImage, Stepper, StockNote } from '../components/ui';
 
 interface Props {
   product?: Product;
   loading: boolean;
+  versions: Product[];
   related: Product[];
   savedIds: string[];
   onToggleSave: (p: Product) => void;
   onAdd: (p: Product, quantity?: number) => void;
 }
 
-export default function ProductPage({ product, loading, related, savedIds, onToggleSave, onAdd }: Props) {
+export default function ProductPage({ product, loading, versions, related, savedIds, onToggleSave, onAdd }: Props) {
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
@@ -72,13 +74,13 @@ export default function ProductPage({ product, loading, related, savedIds, onTog
         <div>
           <ProductImage src={images[imageIndex]} alt={product.name} className="aspect-square w-full rounded-3xl border border-line" />
           {images.length > 1 && (
-            <div className="mt-3 flex gap-3" role="group" aria-label="Product photos">
+            <div className="mt-3 flex gap-3" role="group" aria-label="Product pictures">
               {images.map((src, i) => (
                 <button
                   key={src + i}
                   onClick={() => setImageIndex(i)}
                   aria-pressed={i === imageIndex}
-                  aria-label={`Photo ${i + 1} of ${images.length}`}
+                  aria-label={`Picture ${i + 1} of ${images.length}`}
                   className={`overflow-hidden rounded-xl border-2 ${i === imageIndex ? 'border-signal' : 'border-transparent hover:border-line'}`}
                 >
                   <ProductImage src={src} alt="" className="h-20 w-20" />
@@ -103,6 +105,29 @@ export default function ProductPage({ product, loading, related, savedIds, onTog
           </div>
 
           <p className="mt-5 max-w-prose leading-relaxed text-muted">{product.description}</p>
+
+          {versions.length > 1 && (
+            <nav className="mt-6" aria-labelledby="versions-title">
+              <h2 id="versions-title" className="font-sans text-sm font-semibold">
+                Choose a version
+              </h2>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {versions.map((v) => (
+                  <li key={v.id}>
+                    <a
+                      href={links.product(v.id)}
+                      data-plain
+                      aria-current={v.id === product.id ? 'true' : undefined}
+                      className={`block rounded-[10px] border px-3.5 py-2 text-sm ${v.id === product.id ? 'border-signal bg-signal-soft text-signal' : 'border-line bg-surface hover:border-signal'}`}
+                    >
+                      <span className="block font-semibold">{versionName(v)}</span>
+                      <span className="block text-xs text-muted">{v.stock > 0 ? taka(v.price) : 'Out of stock'}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           {product.stock > 0 && (
             <div className="mt-7 flex flex-wrap items-center gap-3">

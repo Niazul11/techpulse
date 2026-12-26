@@ -5,6 +5,7 @@ import { useAuth } from './lib/auth';
 import { useCart } from './lib/cart';
 import { useToast } from './lib/toast';
 import { links, navigate, useRoute } from './lib/router';
+import { modelName, onePerModel, versionsOf } from './lib/versions';
 import { loadProducts, loadWishlist, setWishlisted } from './lib/store';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -65,7 +66,7 @@ export default function App() {
 
   function addToCart(product: Product, quantity = 1) {
     add(product, quantity);
-    toast(`${product.name.split(' (')[0]} added to cart`, { label: 'View cart', onClick: () => setCartOpen(true) });
+    toast(`${modelName(product)} added to cart`, { label: 'View cart', onClick: () => setCartOpen(true) });
   }
 
   function toggleSave(product: Product) {
@@ -85,7 +86,8 @@ export default function App() {
   }
 
   const current = route.name === 'product' ? products.find((p) => p.id === route.id) : undefined;
-  const related = current ? products.filter((p) => p.category === current.category && p.id !== current.id).slice(0, 4) : [];
+  const versions = current ? versionsOf(current, products) : [];
+  const related = current ? onePerModel(products.filter((p) => p.category === current.category && modelName(p) !== modelName(current))).slice(0, 4) : [];
   const saved = products.filter((p) => savedIds.includes(p.id));
 
   return (
@@ -124,7 +126,7 @@ export default function App() {
         )}
 
         {route.name === 'product' && (
-          <ProductPage key={route.id} product={current} loading={loading} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} />
+          <ProductPage key={route.id} product={current} loading={loading} versions={versions} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} />
         )}
 
         {route.name === 'wishlist' && (

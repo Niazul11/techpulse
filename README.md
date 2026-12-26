@@ -37,7 +37,8 @@ TechPulse is a full-stack practice project that works like a small real shop. Pr
 | | |
 |---|---|
 | **Browse** | Category menu, search by name or brand, brand / price / stock filters with removable chips, and sorting by price, discount or name. |
-| **Product page** | Photo gallery, price and saving, stock level, specifications table, quantity selector and related products. |
+| **Product page** | Picture, price and saving, stock level, a choice of colours and sizes, specifications table, quantity selector and related products. |
+| **Pictures** | Every product has its own drawing in the right shape and colour. A script writes them as small SVG files, about 3 KB each. |
 | **Cart** | Slide-in cart with quantity controls. It is saved in the browser, so it survives a refresh and works without an account. Prices and stock are brought up to date when the shop opens. |
 | **Accounts** | Sign up and sign in with email and password. Passwords are hashed with bcrypt; the session is a JSON Web Token. Ten wrong passwords pause sign-in for 15 minutes. |
 | **Wishlist** | Saved to the customer's account in the database. |
@@ -103,6 +104,9 @@ Tables are created on the first API request (`server/setup.ts`), and the 57 star
 │   ├── setup.ts            # creates tables, adds starting products
 │   ├── products.ts         # starting catalogue
 │   └── routes/             # products, wishlist, orders
+├── scripts/
+│   └── draw-products.ts    # draws the product pictures (npm run draw)
+├── public/products/        # one SVG picture per product
 └── src/
     ├── App.tsx             # pages, cart, sign-in and settings panels
     ├── lib/                # API client, auth, cart, router, display settings
@@ -144,4 +148,4 @@ They start the real API and check login, stock, totals taken from database price
 
 ## License
 
-[MIT](LICENSE). Product photos are from Unsplash and product names belong to their brands. Prices are sample data.
+[MIT](LICENSE). The product pictures are drawings made for this shop (`scripts/draw-products.ts`), and product names belong to their brands. Prices are sample data.

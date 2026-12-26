@@ -7,6 +7,7 @@ import ProductCard, { ProductCardSkeleton } from '../components/ProductCard';
 import Spotlight, { pickSpotlight } from '../components/Spotlight';
 import { button, Dialog, discountPercent, EmptyState } from '../components/ui';
 import { taka } from '../lib/format';
+import { countVersions, onePerModel } from '../lib/versions';
 
 interface Props {
   products: Product[];
@@ -37,7 +38,7 @@ export default function Shop({ products, loading, search, category, savedIds, on
 
   const brands = useMemo(() => {
     const counts = new Map<string, number>();
-    inScope.forEach((p) => counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1));
+    onePerModel(inScope).forEach((p) => counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1));
     return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
   }, [inScope]);
 
@@ -53,6 +54,9 @@ export default function Shop({ products, loading, search, category, savedIds, on
     if (sort === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }, [inScope, filters, sort]);
+
+  // Colours and sizes of one model share a card.
+  const cards = useMemo(() => onePerModel(shown), [shown]);
 
   const categoryName = CATEGORIES.find((c) => c.slug === category)?.name;
   const title = text ? `Results for “${search.trim()}”` : (categoryName ?? 'All products');
@@ -76,7 +80,7 @@ export default function Shop({ products, loading, search, category, savedIds, on
             {title}
           </h1>
           <p className="mt-1 text-sm text-muted" aria-live="polite">
-            {loading ? 'Loading products' : `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`}
+            {loading ? 'Loading products' : `${cards.length} ${cards.length === 1 ? 'product' : 'products'}`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -136,9 +140,9 @@ export default function Shop({ products, loading, search, category, savedIds, on
             </EmptyState>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {shown.map((p) => (
+              {cards.map((p) => (
                 <li key={p.id} className="flex">
-                  <ProductCard product={p} saved={savedIds.includes(p.id)} onToggleSave={() => onToggleSave(p)} onAdd={() => onAdd(p)} />
+                  <ProductCard product={p} versions={countVersions(p, shown)} saved={savedIds.includes(p.id)} onToggleSave={() => onToggleSave(p)} onAdd={() => onAdd(p)} />
                 </li>
               ))}
             </ul>
@@ -157,7 +161,7 @@ export default function Shop({ products, loading, search, category, savedIds, on
                 Clear
               </button>
               <button onClick={() => setFiltersOpen(false)} className={`${button.primary} flex-1`}>
-                Show {shown.length} products
+                Show {cards.length} products
               </button>
             </div>
           }

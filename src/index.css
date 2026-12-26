@@ -1,10 +1,19 @@
 @import "tailwindcss";
 
+/* The main fonts have no taka sign, so that one character comes from Hind Siliguri. */
+@font-face {
+  font-family: "Taka";
+  src: url("../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 118%;
+  unicode-range: U+9F3;
+}
+
 /* Colour tokens. Components use names like bg-surface or text-muted, and the values change with
    the theme and contrast settings below, so no component needs its own dark-mode classes. */
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Taka", "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Taka", "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
 
   --color-canvas: var(--tp-canvas);
   --color-surface: var(--tp-surface);

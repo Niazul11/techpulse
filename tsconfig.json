@@ -23,6 +23,7 @@
     "server",
     "api",
     "test",
+    "scripts",
     "vite.config.ts"
   ]
 }

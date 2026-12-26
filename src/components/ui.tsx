@@ -113,7 +113,7 @@ export function Dialog({
   );
 }
 
-// Product photo with a neutral placeholder if the image cannot load.
+// Product picture with a neutral placeholder if it cannot load.
 export function ProductImage({ src, alt, className = '' }: { src?: string | null; alt: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {

@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { pool, queryOne } from './db.js';
 import { SAMPLE_PRODUCTS } from './products.js';
 
-// Raise this number when the starting catalogue changes, so existing shops get the new photos.
-const CATALOGUE_VERSION = '2';
+// Raise this number when the starting catalogue changes, so existing shops get the new pictures.
+const CATALOGUE_VERSION = '3';
 
 const TABLES = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -87,10 +87,12 @@ export async function setupDatabase() {
     }
     console.log(`Added ${SAMPLE_PRODUCTS.length} products`);
   } else {
-    // The shop already has products: only refresh the photos, so stock and orders are not touched.
-    for (const p of SAMPLE_PRODUCTS) {
-      await pool.query('UPDATE products SET images = $2 WHERE id = $1', [p.id, p.images]);
-    }
+    // The shop already has products: only refresh the pictures, so stock and orders are not touched.
+    await pool.query(
+      `UPDATE products SET images = ARRAY[new.picture]
+       FROM unnest($1::text[], $2::text[]) AS new(id, picture) WHERE products.id = new.id`,
+      [SAMPLE_PRODUCTS.map((p) => p.id), SAMPLE_PRODUCTS.map((p) => p.images[0])],
+    );
   }
 
   await pool.query(
