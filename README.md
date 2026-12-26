@@ -6,8 +6,8 @@
 
 Customers browse phones, laptops and PC parts, keep a cart and a wishlist, and place cash-on-delivery orders. A React front end talks to an Express REST API backed by PostgreSQL.
 
-[![Live site](https://img.shields.io/badge/Live_site-Visit_shop-4434D0?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://techpulse-sooty.vercel.app)
-[![Portfolio](https://img.shields.io/badge/Portfolio-Md._Niazul_Islam_Naim-17134A?style=for-the-badge&labelColor=555555)](https://niazulnaimportfolio.vercel.app)
+[![Live site](https://img.shields.io/badge/Live_site-Visit_shop-4434D0?style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=555555)](https://techpulse.niajulnaim.workers.dev)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Md._Niazul_Islam_Naim-17134A?style=for-the-badge&labelColor=555555)](https://niazulnaim.pages.dev)
 [![CI](https://img.shields.io/github/actions/workflow/status/Niazul11/techpulse/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Niazul11/techpulse/actions/workflows/ci.yml)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
@@ -16,6 +16,7 @@ Customers browse phones, laptops and PC parts, keep a cart and a wishlist, and p
 ![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 </div>
 
@@ -56,7 +57,7 @@ TechPulse is a full-stack practice project that works like a small real shop. Pr
 | Back end | Node.js, Express 5 REST API |
 | Database | PostgreSQL (Neon), `pg` driver with plain parameterised SQL |
 | Auth | bcryptjs, jsonwebtoken |
-| Hosting | Vercel (React build plus the API as a serverless function) |
+| Hosting | Vercel runs the API as a serverless function. A Cloudflare Worker serves the pages and passes `/api` to it |
 
 ## How an order is placed
 
@@ -146,7 +147,7 @@ They start the real API and check login, stock, totals taken from database price
 ## Author
 
 **Md. Niazul Islam Naim**, Computer Science and Engineering, Daffodil International University
-[Portfolio](https://niazulnaimportfolio.vercel.app) · [GitHub](https://github.com/Niazul11) · [LinkedIn](https://www.linkedin.com/in/niazulnaim)
+[Portfolio](https://niazulnaim.pages.dev) · [GitHub](https://github.com/Niazul11) · [LinkedIn](https://www.linkedin.com/in/niazulnaim)
 
 ## License
 
