@@ -22,7 +22,7 @@
     "src",
     "server",
     "api",
-    "functions",
+    "worker",
     "test",
     "scripts",
     "vite.config.ts"

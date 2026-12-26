@@ -98,7 +98,7 @@ Tables are created on the first API request (`server/setup.ts`), and the 57 star
 ```
 .
 ├── api/index.ts            # Vercel entry point, runs the Express app
-├── functions/api/          # for a copy on Cloudflare Pages: passes /api on to Vercel
+├── worker/                 # for the copy on Cloudflare: passes /api on to Vercel
 ├── server/
 │   ├── app.ts              # routes and error handler
 │   ├── auth.ts             # register, login, JWT check
