@@ -55,6 +55,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     remove: (productId) => setItems((list) => list.filter((item) => item.product.id !== productId)),
     clear: () => setItems([]),
     refresh(products) {
+      if (latest.current.length === 0) return false;
       const fresh = refreshCart(latest.current, products);
       setItems(fresh.items);
       return fresh.changed;

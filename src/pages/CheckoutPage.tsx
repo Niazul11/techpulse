@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Banknote, CircleCheck, LogIn, ShoppingBag } from 'lucide-react';
 import type { CheckoutDetails, DeliveryZone } from '../types';
 import { DELIVERY_FEE, DIVISIONS } from '../data/categories';
@@ -30,6 +30,11 @@ export default function CheckoutPage({ onSignIn, onStockChange }: { onSignIn: ()
   const [placed, setPlaced] = useState<{ id: number; total: number } | null>(null);
   const set = (key: keyof CheckoutDetails) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
 
+  // After a page refresh the customer is known a moment later than the form, so fill in the name then.
+  useEffect(() => {
+    if (user) setForm((current) => (current.fullName ? current : { ...current, fullName: user.name }));
+  }, [user]);
+
   const deliveryFee = DELIVERY_FEE[form.deliveryZone];
 
   async function submit(e: FormEvent) {
@@ -42,7 +47,7 @@ export default function CheckoutPage({ onSignIn, onStockChange }: { onSignIn: ()
     setSaving(true);
     try {
       const order = await placeOrder(
-        { ...form, fullName: user && !form.fullName ? user.name : form.fullName },
+        form,
         items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
       );
       clear();
