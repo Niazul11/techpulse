@@ -1,6 +1,7 @@
 // A small hash router, so every page has its own link and the browser back button works.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Category } from '../types';
+import { changePage } from './motion';
 
 export type Route =
   | { name: 'shop'; category?: Category }
@@ -43,15 +44,28 @@ export function useRoute() {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
 
   useEffect(() => {
+    let shown = parse(window.location.hash);
     const onChange = () => {
-      setRoute(parse(window.location.hash));
-      window.scrollTo({ top: 0 });
-      // Move keyboard and screen reader focus to the new page's heading.
-      requestAnimationFrame(() => document.getElementById('page-title')?.focus({ preventScroll: true }));
+      const next = parse(window.location.hash);
+      // The product that is being opened or closed; its picture moves between the two pages.
+      const product = next.name === 'product' ? next : shown.name === 'product' ? shown : undefined;
+      changePage(() => setRoute(next), product?.id);
+      shown = next;
     };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
+
+  // Start at the top, with keyboard and screen reader focus on the new page's heading.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    document.getElementById('page-title')?.focus({ preventScroll: true });
+  }, [route]);
 
   return route;
 }

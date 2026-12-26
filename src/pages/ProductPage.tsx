@@ -72,7 +72,7 @@ export default function ProductPage({ product, loading, versions, related, saved
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
-          <ProductImage src={images[imageIndex]} alt={product.name} className="aspect-square w-full rounded-3xl border border-line" />
+          <ProductImage src={images[imageIndex]} alt={product.name} productId={product.id} className="aspect-square w-full rounded-3xl border border-line" />
           {images.length > 1 && (
             <div className="mt-3 flex gap-3" role="group" aria-label="Product pictures">
               {images.map((src, i) => (

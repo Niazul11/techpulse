@@ -16,9 +16,9 @@ export default function ProductCard({ product, versions = 1, saved, onToggleSave
   const discount = discountPercent(product);
 
   return (
-    <article className="group relative flex w-full flex-col rounded-2xl border border-line bg-surface p-3 hover:border-signal/60">
+    <article className="reveal group relative flex w-full flex-col rounded-2xl border border-line bg-surface p-3 transition-shadow duration-300 hover:border-signal/60 hover:shadow-lg hover:shadow-signal/10">
       <div className="relative overflow-hidden rounded-xl">
-        <ProductImage src={product.images?.[0]} alt="" className="aspect-square w-full" />
+        <ProductImage src={product.images?.[0]} alt="" productId={product.id} className="aspect-square w-full transition-transform duration-300 group-hover:scale-105" />
         {discount > 0 && (
           <span className="absolute top-2 left-2 rounded-md bg-spark px-1.5 py-0.5 text-xs font-bold text-on-spark">
             {discount}% off

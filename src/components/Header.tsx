@@ -102,7 +102,11 @@ export default function Header({ route, search, onSearch, onOpenCart, onOpenAuth
           </a>
           <button onClick={onOpenCart} className={button.icon} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
             <ShoppingBag size={20} />
-            {count > 0 && <Badge n={count} />}
+            {count > 0 && (
+              <span key={count} className="bump absolute inset-0">
+                <Badge n={count} />
+              </span>
+            )}
           </button>
 
           {user ? (

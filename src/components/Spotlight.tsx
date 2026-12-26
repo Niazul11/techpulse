@@ -39,7 +39,8 @@ export default function Spotlight({ picks, onAdd }: { picks: Product[]; onAdd: (
       </svg>
 
       <div className="relative grid items-center gap-8 p-6 sm:p-10 md:grid-cols-[1.2fr_1fr] lg:px-14">
-        <div>
+        {/* A new key starts the entrance again when another product is chosen. */}
+        <div key={product.id} className="rise">
           <p className="text-sm font-medium text-night-muted">Best price this week</p>
           <h2 id="spotlight-title" className="mt-3 max-w-xl text-3xl leading-[1.05] font-bold sm:text-5xl">
             {modelName(product)}
@@ -69,7 +70,7 @@ export default function Spotlight({ picks, onAdd }: { picks: Product[]; onAdd: (
           </div>
         </div>
 
-        <ProductImage src={product.images?.[0]} alt={product.name} className="aspect-[4/3] w-full rounded-2xl md:aspect-[5/4]" />
+        <ProductImage key={`${product.id}-picture`} src={product.images?.[0]} alt={product.name} productId={product.id} className="arrive aspect-[4/3] w-full rounded-2xl md:aspect-[5/4]" />
       </div>
 
       {picks.length > 1 && (

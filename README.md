@@ -44,6 +44,7 @@ TechPulse is a full-stack practice project that works like a small real shop. Pr
 | **Wishlist** | Saved to the customer's account in the database. |
 | **Checkout** | Delivery address, delivery area (৳80 inside Dhaka, ৳150 outside) and cash on delivery. The server checks the phone number, prices and stock again. |
 | **My orders** | Each order with its items, delivery charge, total and status. An order that is not packed yet can be cancelled, which puts its items back in stock. |
+| **Motion** | The picture of a product moves from its card into the product page, and cards rise as you scroll. Plain CSS and the browser's own view transitions, no animation library. |
 | **Display settings** | Light, dark or device theme, three text sizes, high contrast and reduce motion. Saved on the device. |
 | **Keyboard friendly** | Skip link, visible focus, dialogs that keep focus inside and close with Esc, and a link for every page so the back button works. |
 
@@ -97,6 +98,7 @@ Tables are created on the first API request (`server/setup.ts`), and the 57 star
 ```
 .
 ├── api/index.ts            # Vercel entry point, runs the Express app
+├── functions/api/          # for a copy on Cloudflare Pages: passes /api on to Vercel
 ├── server/
 │   ├── app.ts              # routes and error handler
 │   ├── auth.ts             # register, login, JWT check

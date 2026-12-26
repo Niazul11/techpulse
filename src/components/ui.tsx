@@ -95,7 +95,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby="dialog-title"
         className={`relative flex max-h-full w-full flex-col bg-surface shadow-2xl ${
-          right ? 'h-full max-w-md' : 'max-h-[92vh] rounded-t-2xl sm:max-w-md sm:rounded-2xl'
+          right ? 'slide-in h-full max-w-md' : 'rise-fast max-h-[92vh] rounded-t-2xl sm:max-w-md sm:rounded-2xl'
         }`}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -114,7 +114,8 @@ export function Dialog({
 }
 
 // Product picture with a neutral placeholder if it cannot load.
-export function ProductImage({ src, alt, className = '' }: { src?: string | null; alt: string; className?: string }) {
+// "productId" marks a main picture that moves when its product is opened (see lib/motion.ts).
+export function ProductImage({ src, alt, className = '', productId }: { src?: string | null; alt: string; className?: string; productId?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -123,7 +124,7 @@ export function ProductImage({ src, alt, className = '' }: { src?: string | null
       </div>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`bg-sunken object-cover ${className}`} />;
+  return <img src={src} alt={alt} data-picture={productId} loading="lazy" onError={() => setFailed(true)} className={`bg-sunken object-cover ${className}`} />;
 }
 
 export function discountPercent(p: Product) {
