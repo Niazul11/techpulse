@@ -8,6 +8,7 @@ Customers browse phones, laptops and PC parts, keep a cart and a wishlist, and p
 
 [![Live site](https://img.shields.io/badge/Live_site-Visit_shop-4434D0?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://techpulse-sooty.vercel.app)
 [![Portfolio](https://img.shields.io/badge/Portfolio-Md._Niazul_Islam_Naim-17134A?style=for-the-badge&labelColor=555555)](https://niazulnaimportfolio.vercel.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/Niazul11/techpulse/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Niazul11/techpulse/actions/workflows/ci.yml)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
