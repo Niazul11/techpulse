@@ -7,7 +7,7 @@ export default function DisplayPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog
-      title="Display and accessibility"
+      title="Settings"
       onClose={onClose}
       placement="right"
       footer={

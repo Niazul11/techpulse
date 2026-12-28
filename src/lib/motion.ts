@@ -33,3 +33,34 @@ export function changePage(update: () => void, productId?: string) {
     if (after) after.style.viewTransitionName = '';
   });
 }
+
+const wantsLessMotion = () => document.documentElement.dataset.motion === 'reduce';
+
+// Sends a copy of the product's picture to the cart button, so it is clear where the product went.
+export function flyToCart(productId: string) {
+  const picture = visiblePicture(productId);
+  const cart = document.querySelector<HTMLElement>('[data-cart]');
+  if (!picture || !cart || wantsLessMotion()) return;
+  const from = picture.getBoundingClientRect();
+  const to = cart.getBoundingClientRect();
+  const size = Math.min(from.width, 160);
+  const copy = picture.cloneNode() as HTMLElement;
+  copy.removeAttribute('data-picture');
+  copy.className = '';
+  Object.assign(copy.style, {
+    position: 'fixed', zIndex: '80', pointerEvents: 'none', objectFit: 'cover', borderRadius: '9px',
+    left: `${from.left + (from.width - size) / 2}px`, top: `${from.top + (from.height - size) / 2}px`, width: `${size}px`, height: `${size}px`,
+  });
+  document.body.append(copy);
+  const x = to.left + to.width / 2 - (from.left + from.width / 2);
+  const y = to.top + to.height / 2 - (from.top + from.height / 2);
+  const flight = copy.animate(
+    [
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${x * 0.55}px, ${y * 0.75}px) scale(0.6)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x}px, ${y}px) scale(0.12)`, opacity: 0.4 },
+    ],
+    { duration: 620, easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' },
+  );
+  flight.onfinish = flight.oncancel = () => copy.remove();
+}

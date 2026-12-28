@@ -171,7 +171,7 @@ export default function CheckoutPage({ onSignIn, onStockChange }: { onSignIn: ()
             </fieldset>
 
             <div className="mt-6 flex items-start gap-3 rounded-xl bg-sunken p-4">
-              <Banknote size={20} className="mt-0.5 shrink-0 text-signal" aria-hidden />
+              <Banknote size={20} className="mt-0.5 shrink-0 text-signal-ink" aria-hidden />
               <p className="text-sm">
                 <span className="font-semibold">Cash on delivery.</span> <span className="text-muted">You pay the delivery person when your order arrives.</span>
               </p>
@@ -179,7 +179,7 @@ export default function CheckoutPage({ onSignIn, onStockChange }: { onSignIn: ()
           </section>
         </div>
 
-        <aside className="h-fit rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-44" aria-labelledby="summary-title">
+        <aside className="h-fit rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-32" aria-labelledby="summary-title">
           <h2 id="summary-title" className="text-xl font-bold">
             Order summary
           </h2>

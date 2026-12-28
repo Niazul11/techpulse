@@ -12,8 +12,13 @@
 /* Colour tokens. Components use names like bg-surface or text-muted, and the values change with
    the theme and contrast settings below, so no component needs its own dark-mode classes. */
 @theme inline {
-  --font-sans: "Taka", "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Taka", "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Taka", "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Taka", "Archivo Variable", system-ui, sans-serif;
+
+  --radius-lg: 7px;
+  --radius-xl: 9px;
+  --radius-2xl: 11px;
+  --radius-3xl: 13px;
 
   --color-canvas: var(--tp-canvas);
   --color-surface: var(--tp-surface);
@@ -24,13 +29,12 @@
   --color-signal: var(--tp-signal);
   --color-signal-strong: var(--tp-signal-strong);
   --color-signal-soft: var(--tp-signal-soft);
+  --color-signal-ink: var(--tp-signal-ink);
   --color-on-signal: var(--tp-on-signal);
   --color-night: var(--tp-night);
   --color-night-raised: var(--tp-night-raised);
   --color-night-ink: var(--tp-night-ink);
   --color-night-muted: var(--tp-night-muted);
-  --color-spark: var(--tp-spark);
-  --color-on-spark: var(--tp-on-spark);
   --color-ok: var(--tp-ok);
   --color-warn: var(--tp-warn);
   --color-danger: var(--tp-danger);
@@ -38,59 +42,56 @@
 }
 
 :root {
-  --tp-canvas: #f2f3f8;
+  --tp-canvas: #f5f5f3;
   --tp-surface: #ffffff;
-  --tp-sunken: #e9ebf3;
-  --tp-ink: #191d33;
-  --tp-muted: #585d77;
-  --tp-line: #d9dce8;
-  --tp-signal: #4434d0;
-  --tp-signal-strong: #3426b0;
-  --tp-signal-soft: #ecebff;
-  --tp-on-signal: #ffffff;
-  --tp-night: #17134a;
-  --tp-night-raised: #241f63;
-  --tp-night-ink: #f1efff;
-  --tp-night-muted: #b8b3e8;
-  --tp-spark: #ffc23d;
-  --tp-on-spark: #2a1e00;
-  --tp-ok: #127a55;
-  --tp-warn: #b4480e;
-  --tp-danger: #b8302a;
-  --tp-danger-soft: #fdecea;
+  --tp-sunken: #ececea;
+  --tp-ink: #16181b;
+  --tp-muted: #55585c;
+  --tp-line: #dcdcd8;
+  --tp-signal: #f26b21;
+  --tp-signal-strong: #ff8140;
+  --tp-signal-soft: #fdeade;
+  --tp-signal-ink: #ad3f07;
+  --tp-on-signal: #16181b;
+  --tp-night: #16181b;
+  --tp-night-raised: #2b2e32;
+  --tp-night-ink: #f6f6f4;
+  --tp-night-muted: #bdbdb9;
+  --tp-ok: #14714a;
+  --tp-warn: #a24407;
+  --tp-danger: #b32821;
+  --tp-danger-soft: #fdeceb;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --tp-canvas: #0e1120;
-  --tp-surface: #161a2e;
-  --tp-sunken: #1f2441;
-  --tp-ink: #e9ebf5;
-  --tp-muted: #a6abc6;
-  --tp-line: #2b3152;
-  --tp-signal: #958cff;
-  --tp-signal-strong: #b0a9ff;
-  --tp-signal-soft: #26224f;
-  --tp-on-signal: #110e30;
-  --tp-night: #1b1752;
-  --tp-night-raised: #2a2570;
-  --tp-ok: #52d1a1;
-  --tp-warn: #ffa36b;
-  --tp-danger: #ff8f86;
-  --tp-danger-soft: #3a1c22;
+  --tp-canvas: #111214;
+  --tp-surface: #1b1d20;
+  --tp-sunken: #282b2f;
+  --tp-ink: #f1f1ef;
+  --tp-muted: #b1b2b0;
+  --tp-line: #36393e;
+  --tp-signal-soft: #3b2416;
+  --tp-signal-ink: #ff9a63;
+  --tp-night: #1b1d20;
+  --tp-night-raised: #303338;
+  --tp-ok: #5fd3a0;
+  --tp-warn: #ffab73;
+  --tp-danger: #ff938a;
+  --tp-danger-soft: #3d1f1d;
   color-scheme: dark;
 }
 
 /* High contrast: darker secondary text, stronger borders, underlined links. */
 [data-contrast="high"] {
-  --tp-muted: #2f3350;
-  --tp-line: #7d83a3;
-  --tp-signal: #2f20b5;
+  --tp-muted: #2e3033;
+  --tp-line: #7d7f82;
+  --tp-signal-ink: #8a2f02;
 }
 [data-contrast="high"][data-theme="dark"] {
-  --tp-muted: #d4d7ea;
-  --tp-line: #7a81aa;
-  --tp-signal: #b9b3ff;
+  --tp-muted: #dededb;
+  --tp-line: #85888d;
+  --tp-signal-ink: #ffb78f;
 }
 [data-contrast="high"] a:not([data-plain]) {
   text-decoration: underline;
@@ -105,6 +106,10 @@ html[data-text="larger"] {
   font-size: 125%;
 }
 
+html {
+  scrollbar-gutter: stable; /* nothing moves sideways when a panel opens */
+}
+
 body {
   @apply bg-canvas font-sans text-ink antialiased;
 }
@@ -113,25 +118,20 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+/* Headings and prices use the wider cut of the same font. */
+h1,
+h2,
+.font-display {
+  font-stretch: 108%;
 }
 
 :focus-visible {
   outline: 3px solid var(--tp-signal);
   outline-offset: 2px;
   border-radius: 6px;
-}
-
-/* The one animation on the page: the pulse line in the spotlight draws itself once. */
-.pulse-line {
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  animation: draw-pulse 1.6s ease-out 0.2s forwards;
-}
-@keyframes draw-pulse {
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 .skeleton {
@@ -146,7 +146,7 @@ h3 {
   }
 }
 
-/* Motion. Pages fade, the picture of an opened product moves with it, and cards rise as they scroll in. */
+/* Motion. Pages fade, the picture of an opened product moves with it. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.25s;
@@ -164,18 +164,8 @@ h3 {
 .slide-in {
   animation: slide-in 0.25s ease-out backwards;
 }
-.arrive {
-  animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
 .bump {
   animation: bump 0.35s ease-out;
-}
-@supports (animation-timeline: view()) {
-  html:not([data-motion="reduce"]) .reveal {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
 }
 @keyframes rise {
   from {
@@ -186,12 +176,6 @@ h3 {
 @keyframes slide-in {
   from {
     transform: translateX(100%);
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateX(28px) scale(0.96);
   }
 }
 @keyframes bump {
@@ -210,9 +194,6 @@ h3 {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
-[data-motion="reduce"] .pulse-line {
-  stroke-dashoffset: 0;
-}
 
 .sr-only-focusable:not(:focus) {
   position: absolute;
@@ -226,4 +207,29 @@ h3 {
 /* Page headings get focus after navigation for screen readers; no outline needed there. */
 [tabindex="-1"]:focus {
   outline: none;
+}
+
+/* The budget slider: a thick line with an orange part up to the handle ("--fill" comes from the component). */
+.budget {
+  display: block;
+  appearance: none;
+  height: 28px;
+  width: 100%;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--tp-signal) var(--fill), var(--budget-rest, var(--tp-line)) var(--fill)) center / 100% 6px no-repeat;
+}
+.budget::-webkit-slider-thumb {
+  appearance: none;
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  border: 6px solid var(--tp-signal);
+  background: #fff;
+}
+.budget::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 6px solid var(--tp-signal);
+  background: #fff;
 }

@@ -1,25 +1,34 @@
-import { inputClass } from './ui';
+import { useState } from 'react';
+import { taka } from '../lib/format';
+import BudgetSlider from './BudgetSlider';
 
 export type Sort = 'featured' | 'price-low' | 'price-high' | 'discount' | 'name';
 
 export interface FilterState {
   brands: string[];
-  minPrice: string;
-  maxPrice: string;
+  budget: number | null; // null: any price
   inStockOnly: boolean;
 }
 
-export const NO_FILTERS: FilterState = { brands: [], minPrice: '', maxPrice: '', inStockOnly: false };
+export const NO_FILTERS: FilterState = { brands: [], budget: null, inStockOnly: false };
 
-export const hasFilters = (f: FilterState) => f.brands.length > 0 || f.minPrice !== '' || f.maxPrice !== '' || f.inStockOnly;
+export const hasFilters = (f: FilterState) => f.brands.length > 0 || f.budget !== null || f.inStockOnly;
+
+const FEW_BRANDS = 7;
 
 interface Props {
   brands: { name: string; count: number }[];
+  range: { min: number; max: number };
   filters: FilterState;
   onChange: (filters: FilterState) => void;
 }
 
-export default function Filters({ brands, filters, onChange }: Props) {
+export default function Filters({ brands, range, filters, onChange }: Props) {
+  const [allBrands, setAllBrands] = useState(false);
+  // The brands with the most products, and always the ticked ones.
+  const most = [...brands].sort((a, b) => b.count - a.count).slice(0, FEW_BRANDS);
+  const listed = allBrands ? brands : brands.filter((b) => most.includes(b) || filters.brands.includes(b.name));
+
   const toggleBrand = (brand: string) =>
     onChange({
       ...filters,
@@ -28,22 +37,15 @@ export default function Filters({ brands, filters, onChange }: Props) {
 
   return (
     <div className="space-y-7">
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Price range (৳)</legend>
-        <div className="flex items-center gap-2">
-          <label className="flex-1">
-            <span className="sr-only">Minimum price</span>
-            <input className={inputClass} type="number" inputMode="numeric" min="0" placeholder="Min" value={filters.minPrice} onChange={(e) => onChange({ ...filters, minPrice: e.target.value })} />
-          </label>
-          <span className="text-muted" aria-hidden>
-            to
-          </span>
-          <label className="flex-1">
-            <span className="sr-only">Maximum price</span>
-            <input className={inputClass} type="number" inputMode="numeric" min="0" placeholder="Max" value={filters.maxPrice} onChange={(e) => onChange({ ...filters, maxPrice: e.target.value })} />
-          </label>
+      {range.max > range.min && (
+        <div>
+          <p className="flex items-baseline justify-between text-sm font-semibold">
+            My budget
+            <span className="font-display text-base">{filters.budget === null ? 'Any price' : `Up to ${taka(filters.budget)}`}</span>
+          </p>
+          <BudgetSlider value={filters.budget ?? range.max} range={range} label="Highest price" onChange={(amount) => onChange({ ...filters, budget: amount >= range.max ? null : amount })} />
         </div>
-      </fieldset>
+      )}
 
       <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
         <input type="checkbox" className="h-[18px] w-[18px] accent-signal" checked={filters.inStockOnly} onChange={(e) => onChange({ ...filters, inStockOnly: e.target.checked })} />
@@ -53,7 +55,7 @@ export default function Filters({ brands, filters, onChange }: Props) {
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">Brand</legend>
         <div className="space-y-0.5">
-          {brands.map(({ name, count }) => (
+          {listed.map(({ name, count }) => (
             <label key={name} className="flex cursor-pointer items-center gap-3 rounded-lg px-1 py-1.5 text-sm hover:bg-sunken">
               <input type="checkbox" className="h-[18px] w-[18px] accent-signal" checked={filters.brands.includes(name)} onChange={() => toggleBrand(name)} />
               <span className="flex-1">{name}</span>
@@ -61,6 +63,11 @@ export default function Filters({ brands, filters, onChange }: Props) {
             </label>
           ))}
         </div>
+        {brands.length > FEW_BRANDS && (
+          <button type="button" onClick={() => setAllBrands(!allBrands)} className="mt-2 px-1 text-sm font-semibold text-signal-ink hover:underline">
+            {allBrands ? 'Fewer brands' : `All ${brands.length} brands`}
+          </button>
+        )}
       </fieldset>
     </div>
   );

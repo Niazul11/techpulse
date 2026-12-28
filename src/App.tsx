@@ -6,6 +6,9 @@ import { useCart } from './lib/cart';
 import { useToast } from './lib/toast';
 import { links, navigate, useRoute } from './lib/router';
 import { modelName, onePerModel, versionsOf } from './lib/versions';
+import { flyToCart } from './lib/motion';
+import { MAX_COMPARE, useCompareList, useRecentlyViewed } from './lib/remember';
+import { nearestInPrice } from './lib/specs';
 import { loadProducts, loadWishlist, setWishlisted } from './lib/store';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -13,11 +16,14 @@ import ProductCard from './components/ProductCard';
 import CartDrawer from './components/CartDrawer';
 import AuthModal from './components/AuthModal';
 import DisplayPanel from './components/DisplayPanel';
+import CompareTray from './components/CompareTray';
+import RecentlyViewed from './components/RecentlyViewed';
 import { button, EmptyState, ErrorText } from './components/ui';
 import Shop from './pages/Shop';
 import ProductPage from './pages/ProductPage';
 import CheckoutPage from './pages/CheckoutPage';
 import Orders, { SignInPrompt } from './pages/Orders';
+import Compare from './pages/Compare';
 
 export default function App() {
   const route = useRoute();
@@ -28,8 +34,10 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [search, setSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  const [compareIds, setCompareIds] = useCompareList();
+  const recentIds = useRecentlyViewed(route.name === 'product' ? route.id : undefined);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -59,14 +67,18 @@ export default function App() {
       .catch(() => setSavedIds([]));
   }, [user]);
 
-  function searchFor(text: string) {
-    setSearch(text);
-    if (route.name !== 'shop' || route.category) navigate(links.shop);
-  }
-
   function addToCart(product: Product, quantity = 1) {
     add(product, quantity);
+    flyToCart(product.id);
     toast(`${modelName(product)} added to cart`, { label: 'View cart', onClick: () => setCartOpen(true) });
+  }
+
+  function toggleCompare(product: Product) {
+    if (compareIds.includes(product.id)) return setCompareIds(compareIds.filter((id) => id !== product.id));
+    const others = compared.filter((p) => p.category === product.category);
+    if (others.length < compared.length) toast('Only products of one kind can be compared, so a new comparison was started');
+    if (others.length === MAX_COMPARE) return toast(`You can compare ${MAX_COMPARE} products at a time`);
+    setCompareIds([...others.map((p) => p.id), product.id]);
   }
 
   function toggleSave(product: Product) {
@@ -85,9 +97,12 @@ export default function App() {
     });
   }
 
+  const byId = (ids: string[]) => ids.map((id) => products.find((p) => p.id === id)).filter((p) => p !== undefined);
+  const compared = byId(compareIds);
+  const recent = byId(recentIds);
   const current = route.name === 'product' ? products.find((p) => p.id === route.id) : undefined;
   const versions = current ? versionsOf(current, products) : [];
-  const related = current ? onePerModel(products.filter((p) => p.category === current.category && modelName(p) !== modelName(current))).slice(0, 4) : [];
+  const related = current ? nearestInPrice(current, onePerModel(products.filter((p) => p.category === current.category && modelName(p) !== modelName(current)))).slice(0, 4) : [];
   const saved = products.filter((p) => savedIds.includes(p.id));
 
   return (
@@ -98,11 +113,10 @@ export default function App() {
 
       <Header
         route={route}
-        search={search}
-        onSearch={searchFor}
+        products={products}
         onOpenCart={() => setCartOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
-        onOpenDisplay={() => setDisplayOpen(true)}
+        onOpenSettings={() => setDisplayOpen(true)}
         wishlistCount={savedIds.length}
       />
 
@@ -117,16 +131,19 @@ export default function App() {
           <Shop
             products={products}
             loading={loading}
-            search={search}
+            search={route.search ?? ''}
             category={route.category}
+            budget={route.budget}
             savedIds={savedIds}
             onToggleSave={toggleSave}
             onAdd={addToCart}
+            compareIds={compareIds}
+            onToggleCompare={toggleCompare}
           />
         )}
 
         {route.name === 'product' && (
-          <ProductPage key={route.id} product={current} loading={loading} versions={versions} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} />
+          <ProductPage key={route.id} product={current} loading={loading} versions={versions} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} compareIds={compareIds} onToggleCompare={toggleCompare} />
         )}
 
         {route.name === 'wishlist' && (
@@ -158,10 +175,18 @@ export default function App() {
         )}
 
         {route.name === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} onCancelled={reloadProducts} />}
+        {route.name === 'compare' && (
+          <Compare products={compared} loading={loading} onRemove={(id) => setCompareIds(compareIds.filter((x) => x !== id))} onAdd={addToCart} />
+        )}
+        {(route.name === 'shop' || route.name === 'product') && !loading && <RecentlyViewed products={recent} />}
+
         {route.name === 'checkout' && <CheckoutPage onSignIn={() => setAuthOpen(true)} onStockChange={reloadProducts} />}
       </main>
 
       <Footer />
+      {(route.name === 'shop' || route.name === 'product') && compared.length > 0 && (
+        <CompareTray products={compared} onRemove={(id) => setCompareIds(compareIds.filter((x) => x !== id))} onClear={() => setCompareIds([])} />
+      )}
 
       {cartOpen && (
         <CartDrawer

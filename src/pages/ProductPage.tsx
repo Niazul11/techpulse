@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Banknote, ChevronRight, Heart, PackageX, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { Banknote, Check, ChevronRight, Columns2, Heart, PackageX, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import type { Product } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { specLabel, taka } from '../lib/format';
 import { links } from '../lib/router';
+import { specsOf } from '../lib/specs';
 import { versionName } from '../lib/versions';
 import ProductCard from '../components/ProductCard';
 import { button, discountPercent, EmptyState, Price, ProductImage, Stepper, StockNote } from '../components/ui';
@@ -16,9 +17,11 @@ interface Props {
   savedIds: string[];
   onToggleSave: (p: Product) => void;
   onAdd: (p: Product, quantity?: number) => void;
+  compareIds: string[];
+  onToggleCompare: (p: Product) => void;
 }
 
-export default function ProductPage({ product, loading, versions, related, savedIds, onToggleSave, onAdd }: Props) {
+export default function ProductPage({ product, loading, versions, related, savedIds, onToggleSave, onAdd, compareIds, onToggleCompare }: Props) {
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
@@ -40,9 +43,10 @@ export default function ProductPage({ product, loading, versions, related, saved
 
   const images = product.images?.length ? product.images : [''];
   const category = CATEGORIES.find((c) => c.slug === product.category);
+  const compared = compareIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const saving = discountPercent(product) > 0 ? product.mrp! - product.price : 0;
-  const specs = Object.entries(product.specs ?? {}).filter(([, v]) => v) as [string, string][];
+  const specs = specsOf(product);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
@@ -91,14 +95,14 @@ export default function ProductPage({ product, loading, versions, related, saved
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-signal">{product.brand}</p>
+          <p className="text-sm font-semibold text-signal-ink">{product.brand}</p>
           <h1 id="page-title" tabIndex={-1} className="mt-1 text-3xl leading-tight font-bold sm:text-4xl">
             {product.name}
           </h1>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Price product={product} size="lg" />
-            {saving > 0 && <span className="rounded-md bg-spark px-2 py-0.5 text-sm font-bold text-on-spark">Save {taka(saving)}</span>}
+            {saving > 0 && <span className="text-sm font-semibold text-signal-ink">Save {taka(saving)}</span>}
           </div>
           <div className="mt-2">
             <StockNote stock={product.stock} />
@@ -118,7 +122,7 @@ export default function ProductPage({ product, loading, versions, related, saved
                       href={links.product(v.id)}
                       data-plain
                       aria-current={v.id === product.id ? 'true' : undefined}
-                      className={`block rounded-[10px] border px-3.5 py-2 text-sm ${v.id === product.id ? 'border-signal bg-signal-soft text-signal' : 'border-line bg-surface hover:border-signal'}`}
+                      className={`block rounded-lg border px-3.5 py-2 text-sm ${v.id === product.id ? 'border-ink bg-surface ring-1 ring-ink' : 'border-line bg-surface hover:border-ink'}`}
                     >
                       <span className="block font-semibold">{versionName(v)}</span>
                       <span className="block text-xs text-muted">{v.stock > 0 ? taka(v.price) : 'Out of stock'}</span>
@@ -132,22 +136,25 @@ export default function ProductPage({ product, loading, versions, related, saved
           {product.stock > 0 && (
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Stepper value={quantity} max={product.stock} onChange={setQuantity} label={product.name} />
-              <button onClick={() => onAdd(product, quantity)} className={`${button.primary} h-12 flex-1 px-6 text-base sm:flex-none`}>
+              <button onClick={() => onAdd(product, quantity)} className={`${button.primary} h-12 flex-1 px-6 text-base whitespace-nowrap max-sm:min-w-[55%] sm:flex-none`}>
                 <ShoppingBag size={18} aria-hidden /> Add to cart
               </button>
               <button
                 onClick={() => onToggleSave(product)}
                 aria-pressed={saved}
-                className={`${button.secondary} h-12`}
+                className={`${button.secondary} h-12 max-sm:flex-1`}
               >
                 <Heart size={18} className={saved ? 'fill-danger text-danger' : ''} aria-hidden />
                 {saved ? 'Saved' : 'Save'}
+              </button>
+              <button onClick={() => onToggleCompare(product)} aria-pressed={compared} className={`${button.secondary} h-12 max-sm:flex-1`}>
+                {compared ? <Check size={18} aria-hidden /> : <Columns2 size={18} aria-hidden />} Compare
               </button>
             </div>
           )}
 
           <ul className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface">
-            <Perk icon={<Truck size={20} />} title="Home delivery" text="৳80 inside Dhaka, ৳150 to the rest of Bangladesh." />
+            <Perk icon={<Truck size={20} />} title="Home delivery" text={`Order now: Dhaka by ${arrival(2)} (৳80), other districts by ${arrival(5)} (৳150).`} />
             <Perk icon={<Banknote size={20} />} title="Cash on delivery" text="Pay when the product reaches you." />
             <Perk icon={<ShieldCheck size={20} />} title="Warranty" text={product.warranty || 'Brand warranty'} />
           </ul>
@@ -173,12 +180,12 @@ export default function ProductPage({ product, loading, versions, related, saved
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="related-title">
           <h2 id="related-title" className="text-2xl font-bold">
-            More {category?.name.toLowerCase() ?? 'products'}
+            Similar, at about this price
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {related.map((p) => (
               <li key={p.id} className="flex">
-                <ProductCard product={p} saved={savedIds.includes(p.id)} onToggleSave={() => onToggleSave(p)} onAdd={() => onAdd(p)} />
+                <ProductCard product={p} saved={savedIds.includes(p.id)} onToggleSave={() => onToggleSave(p)} onAdd={() => onAdd(p)} compared={compareIds.includes(p.id)} onToggleCompare={() => onToggleCompare(p)} />
               </li>
             ))}
           </ul>
@@ -188,10 +195,14 @@ export default function ProductPage({ product, loading, versions, related, saved
   );
 }
 
+// The latest day of the delivery promise.
+const arrival = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
 function Perk({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
     <li className="flex items-start gap-4 px-5 py-4">
-      <span className="mt-0.5 text-signal" aria-hidden>
+      <span className="mt-0.5 text-signal-ink" aria-hidden>
         {icon}
       </span>
       <span>
