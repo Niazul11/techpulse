@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
 import { LogIn, Package } from 'lucide-react';
-import type { Order, OrderStatus } from '../types';
+import type { Order } from '../types';
 import { useAuth } from '../lib/auth';
 import { cancelOrder, loadMyOrders } from '../lib/store';
 import { shortDate, taka } from '../lib/format';
 import { links } from '../lib/router';
 import { useToast } from '../lib/toast';
+import OrderSteps from '../components/OrderSteps';
 import { button, EmptyState, ErrorText, ProductImage } from '../components/ui';
-
-const STATUS: Record<OrderStatus, { label: string; className: string }> = {
-  pending: { label: 'Order received', className: 'bg-spark/25 text-ink' },
-  processing: { label: 'Packing', className: 'bg-signal-soft text-signal' },
-  shipped: { label: 'On the way', className: 'bg-signal-soft text-signal' },
-  delivered: { label: 'Delivered', className: 'bg-ok/15 text-ok' },
-  cancelled: { label: 'Cancelled', className: 'bg-sunken text-muted' },
-};
 
 export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void; onCancelled: () => Promise<void> }) {
   const { user } = useAuth();
@@ -43,7 +36,7 @@ export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void
   }, [user]);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 id="page-title" tabIndex={-1} className="text-3xl font-bold sm:text-4xl">
         My orders
       </h1>
@@ -65,7 +58,6 @@ export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void
         ) : (
           <ul className="space-y-4">
             {orders.map((order) => {
-              const status = STATUS[order.status] ?? STATUS.pending;
               return (
                 <li key={order.id} className="rounded-2xl border border-line bg-surface">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
@@ -75,13 +67,16 @@ export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void
                         Placed on {shortDate(order.createdAt)}, delivery to {order.district}
                       </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-sm font-semibold ${status.className}`}>{status.label}</span>
+                    <p className="font-display text-xl font-bold">{taka(order.total)}</p>
+                  </div>
+                  <div className="border-b border-line px-5 py-5">
+                    <OrderSteps status={order.status} events={order.events} />
                   </div>
                   <ul className="space-y-3 px-5 py-4">
                     {order.items.map((item) => (
                       <li key={item.productId} className="flex items-center gap-3 text-sm">
                         <ProductImage src={item.image} alt="" className="h-12 w-12 shrink-0 rounded-lg" />
-                        <a href={links.product(item.productId)} className="flex-1 hover:text-signal" data-plain>
+                        <a href={links.product(item.productId)} className="flex-1 hover:text-signal-ink" data-plain>
                           {item.name}
                         </a>
                         <span className="text-muted">
@@ -92,9 +87,8 @@ export default function Orders({ onSignIn, onCancelled }: { onSignIn: () => void
                   </ul>
                   <div className="flex flex-wrap justify-between gap-2 rounded-b-2xl bg-sunken px-5 py-3 text-sm">
                     <span className="text-muted">Cash on delivery, delivery {taka(order.deliveryFee)}</span>
-                    <span className="font-semibold">Total {taka(order.total)}</span>
                   </div>
-                  {order.status === 'pending' && (
+                  {(order.status === 'pending' || order.status === 'confirmed') && (
                     <div className="border-t border-line px-5 py-3 text-right">
                       <button onClick={() => cancel(order)} className={button.quiet} aria-label={`Cancel order ${order.id}`}>
                         Cancel order

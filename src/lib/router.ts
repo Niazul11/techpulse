@@ -9,7 +9,8 @@ export type Route =
   | { name: 'wishlist' }
   | { name: 'orders' }
   | { name: 'checkout' }
-  | { name: 'compare' };
+  | { name: 'compare' }
+  | { name: 'owner'; page: 'today' | 'orders' | 'products' };
 
 export const links = {
   shop: '#/',
@@ -20,6 +21,9 @@ export const links = {
   checkout: '#/checkout',
   compare: '#/compare',
   search: (text: string) => `#/search/${encodeURIComponent(text)}`,
+  owner: '#/owner',
+  ownerOrders: '#/owner/orders',
+  ownerProducts: '#/owner/products',
 };
 
 // A badly encoded link (such as #/x/%) should open a normal page, not crash the app.
@@ -36,6 +40,7 @@ function parse(hash: string): Route {
   if (page === 'product' && param) return { name: 'product', id: decode(param) };
   if (page === 'c' && param) return { name: 'shop', category: param as Category, budget: Number(amount) > 0 ? Number(amount) : undefined };
   if (page === 'search' && param) return { name: 'shop', search: decode(param) };
+  if (page === 'owner') return { name: 'owner', page: param === 'orders' || param === 'products' ? param : 'today' };
   if (page === 'wishlist' || page === 'orders' || page === 'checkout' || page === 'compare') return { name: page };
   return { name: 'shop' };
 }

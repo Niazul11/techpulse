@@ -146,13 +146,17 @@ h2,
   }
 }
 
-/* Motion. Pages fade, the picture of an opened product moves with it. */
+/* Motion. Pages fade, the picture of an opened product moves with it, and an order slides to its next column. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.25s;
 }
 ::view-transition-group(product-picture) {
   animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-group(moving-order) {
+  animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .rise {
@@ -232,4 +236,25 @@ h2,
   border-radius: 50%;
   border: 6px solid var(--tp-signal);
   background: #fff;
+}
+
+/* Printing: only the parcel memo goes on paper. */
+.print-only {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  body > :not(.print-only) {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  @page {
+    size: A5;
+    margin: 12mm;
+  }
 }

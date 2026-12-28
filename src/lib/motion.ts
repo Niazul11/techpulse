@@ -1,5 +1,6 @@
 // Page changes with a view transition: the page fades, and the picture of the product
 // that was opened grows from its card into the product page (and shrinks back).
+import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 // The picture of this product that can be seen on the screen now, if there is one.
@@ -63,4 +64,37 @@ export function flyToCart(productId: string) {
     { duration: 620, easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' },
   );
   flight.onfinish = flight.oncancel = () => copy.remove();
+}
+
+// Runs an update that moves one order card, so the card is seen sliding to its new column.
+export function slideOrder(id: number, update: () => void) {
+  const now = () => flushSync(update);
+  if (!document.startViewTransition || wantsLessMotion()) return now();
+  const mark = (name: string) => {
+    const card = document.querySelector<HTMLElement>(`[data-order="${id}"]`);
+    if (card) card.style.viewTransitionName = name;
+  };
+  mark('moving-order');
+  const transition = document.startViewTransition(() => {
+    now();
+    mark('moving-order');
+  });
+  transition.ready.catch(() => {});
+  transition.finished.finally(() => mark(''));
+}
+
+// Counts from 0 up to the number the first time it is shown.
+export function useCountUp(target: number) {
+  const [shown, setShown] = useState(() => (wantsLessMotion() ? target : 0));
+  useEffect(() => {
+    if (wantsLessMotion()) return setShown(target);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(time) {
+      const part = Math.min(1, Math.max(0, time - start) / 700);
+      setShown(Math.round(target * (1 - (1 - part) ** 3)));
+      if (part < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return shown;
 }

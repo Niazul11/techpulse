@@ -24,16 +24,20 @@ import ProductPage from './pages/ProductPage';
 import CheckoutPage from './pages/CheckoutPage';
 import Orders, { SignInPrompt } from './pages/Orders';
 import Compare from './pages/Compare';
+import Today from './pages/owner/Today';
+import OrderBoard from './pages/owner/OrderBoard';
+import Stock from './pages/owner/Stock';
 
 export default function App() {
   const route = useRoute();
-  const { user } = useAuth();
+  const { user, checking } = useAuth();
   const { add, refresh } = useCart();
   const toast = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
   const [compareIds, setCompareIds] = useCompareList();
@@ -114,6 +118,8 @@ export default function App() {
       <Header
         route={route}
         products={products}
+        orderSearch={orderSearch}
+        onOrderSearch={setOrderSearch}
         onOpenCart={() => setCartOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
         onOpenSettings={() => setDisplayOpen(true)}
@@ -180,10 +186,24 @@ export default function App() {
         )}
         {(route.name === 'shop' || route.name === 'product') && !loading && <RecentlyViewed products={recent} />}
 
+        {route.name === 'owner' &&
+          (user?.role === 'owner' ? (
+            <>
+              {route.page === 'today' && <Today />}
+              {route.page === 'orders' && <OrderBoard search={orderSearch} onStockChange={reloadProducts} />}
+              {route.page === 'products' && <Stock products={products} loading={loading} onChange={reloadProducts} />}
+            </>
+          ) : (
+            !checking && (
+              <div className="mx-auto max-w-xl px-4 py-12">
+                <SignInPrompt text="This page is for the shop owner" onSignIn={() => setAuthOpen(true)} />
+              </div>
+            )
+          ))}
         {route.name === 'checkout' && <CheckoutPage onSignIn={() => setAuthOpen(true)} onStockChange={reloadProducts} />}
       </main>
 
-      <Footer />
+      {route.name !== 'owner' && <Footer />}
       {(route.name === 'shop' || route.name === 'product') && compared.length > 0 && (
         <CompareTray products={compared} onRemove={(id) => setCompareIds(compareIds.filter((x) => x !== id))} onClear={() => setCompareIds([])} />
       )}
@@ -197,7 +217,7 @@ export default function App() {
           }}
         />
       )}
-      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onDone={(customer) => customer?.role === 'owner' && navigate(links.owner)} />}
       {displayOpen && <DisplayPanel onClose={() => setDisplayOpen(false)} />}
     </div>
   );

@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { DEMO_LOGINS } from '../data/demo';
+import type { Customer } from '../types';
 import { useAuth } from '../lib/auth';
 import { button, Dialog, ErrorText, Field, inputClass } from './ui';
 
-export default function AuthModal({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
+export default function AuthModal({ onClose, onDone }: { onClose: () => void; onDone?: (customer?: Customer) => void }) {
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
@@ -13,15 +15,18 @@ export default function AuthModal({ onClose, onDone }: { onClose: () => void; on
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
+    enter(() => (mode === 'signin' ? signIn(email, password) : signUp(name, email, password)));
+  }
+
+  async function enter(work: () => Promise<Customer | void>) {
     setError('');
     setBusy(true);
     try {
-      if (mode === 'signin') await signIn(email, password);
-      else await signUp(name, email, password);
+      const customer = await work();
       onClose();
-      onDone?.();
+      onDone?.(customer ?? undefined);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -31,6 +36,18 @@ export default function AuthModal({ onClose, onDone }: { onClose: () => void; on
   const signingIn = mode === 'signin';
   return (
     <Dialog title={signingIn ? 'Sign in' : 'Create an account'} onClose={onClose}>
+      {signingIn && (
+        <div className="mb-6 border-b border-line pb-6">
+          <p className="text-sm font-semibold">Just looking? Try it without an account.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {(['customer', 'owner'] as const).map((who) => (
+              <button key={who} type="button" disabled={busy} onClick={() => enter(() => signIn(DEMO_LOGINS[who].email, DEMO_LOGINS.password))} className={`${button.secondary} h-12`}>
+                {who === 'customer' ? 'As a customer' : 'As the shop owner'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="mb-5 text-sm text-muted">
         {signingIn ? 'Sign in to save products and place orders.' : 'An account lets you save products, check out and follow your orders.'}
       </p>
@@ -78,7 +95,7 @@ export default function AuthModal({ onClose, onDone }: { onClose: () => void; on
             setMode(signingIn ? 'signup' : 'signin');
             setError('');
           }}
-          className="font-semibold text-signal underline-offset-4 hover:underline"
+          className="font-semibold text-signal-ink underline-offset-4 hover:underline"
         >
           {signingIn ? 'Create an account' : 'Sign in'}
         </button>

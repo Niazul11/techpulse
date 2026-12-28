@@ -32,6 +32,8 @@ export interface Customer {
   id: number;
   name: string;
   email: string;
+  role: 'customer' | 'owner';
+  demo: boolean;
 }
 
 export interface CheckoutDetails {
@@ -43,7 +45,13 @@ export interface CheckoutDetails {
   deliveryZone: DeliveryZone;
 }
 
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
+
+export interface OrderEvent {
+  kind: OrderStatus | 'no_answer';
+  person: string;
+  at: string;
+}
 
 export interface OrderItem {
   productId: string;
@@ -63,4 +71,30 @@ export interface Order extends CheckoutDetails {
   status: OrderStatus;
   createdAt: string;
   items: OrderItem[];
+  events: OrderEvent[];
+}
+
+// What the shop owner sees.
+export interface OwnerOrder extends Omit<Order, 'fullName' | 'paymentMethod'> {
+  next: OrderStatus[]; // the steps this order can take now
+}
+
+export interface OwnerSummary {
+  toCall: number;
+  toPack: number;
+  toSend: number;
+  onTheWay: number;
+  refusedPercent: number;
+  days: { date: string; orders: number; sales: number }[];
+  best: { id: string; name: string; sold: number }[];
+  low: { id: string; name: string; stock: number }[];
+}
+
+export interface ProductChange {
+  kind: 'stock' | 'price';
+  change: number;
+  now: number;
+  reason: string;
+  person: string | null;
+  at: string;
 }
