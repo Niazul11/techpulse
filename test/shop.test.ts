@@ -1,10 +1,12 @@
-// How the shop finds products: search, budget, order of the first page and similar products.
+// How the shop finds products: search, budget, order of the first page, similar products, and the steps of an order.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NEXT, type Status } from '../server/order-steps.js';
 import { SAMPLE_PRODUCTS } from '../server/products.js';
 import { amountAt, bestWithin, priceRange, stepOf } from '../src/lib/budget.js';
 import { searchProducts } from '../src/lib/search.js';
 import { nearestInPrice, sortSpecs } from '../src/lib/specs.js';
+import { nextSteps } from '../src/lib/steps.js';
 import { mixCategories } from '../src/lib/versions.js';
 
 const phones = SAMPLE_PRODUCTS.filter((p) => p.category === 'smartphones');
@@ -48,4 +50,8 @@ test('similar products start with the nearest price, and specs with what people 
   const gaps = nearestInPrice(one, rest).map((p) => Math.abs(p.price - one.price));
   assert.deepEqual(gaps, [...gaps].sort((a, b) => a - b));
   assert.deepEqual(sortSpecs(['weight', 'battery', 'colour', 'display']), ['display', 'battery', 'weight', 'colour']);
+});
+
+test('the order board expects the same next steps as the server', () => {
+  for (const status of Object.keys(NEXT) as Status[]) assert.deepEqual(nextSteps(status), NEXT[status], status);
 });

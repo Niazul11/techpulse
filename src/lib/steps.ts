@@ -3,6 +3,13 @@ import type { OrderStatus } from '../types';
 
 export const PATH = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'] as const;
 
+// What can follow a step, so the board can show a change before the server has answered. The server decides with its own list.
+export function nextSteps(status: OrderStatus): OrderStatus[] {
+  const i = PATH.indexOf(status as (typeof PATH)[number]);
+  if (i < 0 || status === 'delivered') return [];
+  return [PATH[i + 1], status === 'shipped' ? 'returned' : 'cancelled'];
+}
+
 export const STEP_NAME: Record<OrderStatus, string> = {
   pending: 'Order received',
   confirmed: 'Confirmed by phone',
