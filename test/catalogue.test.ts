@@ -17,7 +17,7 @@ test('versions of one model share a card, different models do not', () => {
   assert.equal(versionName(find('prod-sp-02')), '12GB/256GB, Titanium Gray');
   // The brackets in "Phone (2)" and "Phone (2a)" are part of the model name.
   assert.notEqual(modelName(find('prod-sp-04')), modelName(find('prod-sp-04b')));
-  assert.equal(onePerModel(SAMPLE_PRODUCTS).length, 53);
+  assert.equal(onePerModel(SAMPLE_PRODUCTS).length, 65);
 });
 
 test('a card shows a version that is in stock when there is one', () => {
