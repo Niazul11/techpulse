@@ -43,7 +43,7 @@ test('login accepts only the right password', async () => {
   assert.equal((await call('POST', '/auth/login', { body: { email: 'first@example.com', password: 'nope' } })).status, 401);
   const { status, body } = await call('POST', '/auth/login', { body: { email: 'first@example.com', password: 'secret1' } });
   assert.equal(status, 200);
-  assert.deepEqual(Object.keys(body.customer).sort(), ['email', 'id', 'name']);
+  assert.deepEqual(Object.keys(body.customer).sort(), ['demo', 'email', 'id', 'name', 'role']);
 });
 
 test('orders and wishlists need a signed-in customer', async () => {

@@ -2,10 +2,12 @@ import express, { NextFunction, Request, Response } from 'express';
 import { query } from './db.js';
 import { RequestError } from './errors.js';
 import { ensureDatabase } from './setup.js';
-import { authRouter, requireLogin } from './auth.js';
+import { authRouter, requireLogin, requireOwner } from './auth.js';
 import { productsRouter } from './routes/products.js';
 import { wishlistRouter } from './routes/wishlist.js';
 import { ordersRouter } from './routes/orders.js';
+import { ownerRouter } from './routes/owner.js';
+import { refreshDemo } from './demo.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -15,6 +17,7 @@ app.use(express.json());
 // Make sure the tables exist before any API request runs.
 app.use('/api', async (_req, _res, next) => {
   await ensureDatabase();
+  await refreshDemo();
   next();
 });
 
@@ -31,6 +34,9 @@ app.use('/api/products', productsRouter);
 // Needs a signed-in customer.
 app.use('/api/wishlist', requireLogin, wishlistRouter);
 app.use('/api/orders', requireLogin, ordersRouter);
+
+// Needs the shop owner.
+app.use('/api/owner', requireLogin, requireOwner, ownerRouter);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 

@@ -2,6 +2,8 @@ import { Router, Response } from 'express';
 import { query, transaction } from '../db.js';
 import { RequestError } from '../errors.js';
 import { AuthRequest } from '../auth.js';
+import { addEvent, moveOrder, orderId } from '../order-steps.js';
+import { moveStock } from '../stock.js';
 import { DELIVERY_FEE } from '../../src/data/categories.js';
 
 const MAX_QUANTITY = 1000;
@@ -26,7 +28,10 @@ ordersRouter.get('/', async (req: AuthRequest, res: Response) => {
      WHERE oi.order_id = ANY($1)`,
     [orders.map((o) => o.id)],
   );
-  res.json(orders.map((o) => ({ ...o, items: items.filter((i) => i.order_id === o.id).map(({ order_id, ...i }) => i) })));
+  // The customer sees when each step happened, but not who in the shop did it.
+  const events = await query("SELECT order_id, kind, at FROM order_events WHERE order_id = ANY($1) AND kind <> 'no_answer' ORDER BY id", [orders.map((o) => o.id)]);
+  const of = (rows: any[], id: number) => rows.filter((r) => r.order_id === id).map(({ order_id, ...row }) => row);
+  res.json(orders.map((o) => ({ ...o, items: of(items, o.id), events: of(events, o.id) })));
 });
 
 // Places an order. Prices come from the database, not from the browser, and stock is checked and reduced
@@ -50,33 +55,34 @@ ordersRouter.post('/', async (req: AuthRequest, res: Response) => {
   if (deliveryZone !== 'dhaka' && deliveryZone !== 'outside') return res.status(400).json({ error: 'Please choose a delivery area' });
 
   const deliveryFee = DELIVERY_FEE[deliveryZone as 'dhaka' | 'outside'];
-  const order = await transaction(async (q) => {
-    let subtotal = 0;
-    const lines: { id: string; name: string; price: number; quantity: number }[] = [];
-    // Same order every time, so two orders never wait on each other's rows.
-    for (const item of inFixedOrder(items)) {
-      // Reduce stock only if enough is left; no row back means it was not.
-      const [product] = await q(
-        'UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1 RETURNING id, name, price',
-        [item.quantity, item.productId],
-      );
-      if (!product) throw new RequestError(409, 'Some items are out of stock or no longer available. Your cart has been updated.');
-      lines.push({ ...product, quantity: item.quantity });
-      subtotal += product.price * item.quantity;
-    }
+  const customer = req.customer!;
+  // Everyone who tries the demo shares one account, so real names and addresses are never kept there.
+  const to = customer.demo
+    ? { fullName: customer.name, phone: '01700000001', address: 'House 12, Road 5, Dhanmondi', district: 'Dhaka', division }
+    : { fullName: fullName.trim(), phone, address: address.trim(), district: district.trim(), division };
 
-    const total = subtotal + deliveryFee;
+  const order = await transaction(async (q) => {
     const [{ id }] = await q(
       `INSERT INTO orders (customer_id, customer_name, phone, address, district, division, delivery_zone, subtotal, delivery_fee, total)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [req.customer!.id, fullName.trim(), phone, address.trim(), district.trim(), division, deliveryZone, subtotal, deliveryFee, total],
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8, 0) RETURNING id`,
+      [customer.id, to.fullName, to.phone, to.address, to.district, to.division, deliveryZone, deliveryFee],
     );
-    for (const line of lines) {
+    // Takes the pieces off the shelf, or stops here and undoes everything when there are not enough.
+    const products = await moveStock(q, items.map((i) => ({ productId: i.productId, change: -i.quantity })), {
+      reason: 'sold', person: to.fullName, orderId: id,
+    });
+    let subtotal = 0;
+    for (const { id: productId, name, price } of products) {
+      const quantity = items.find((i) => i.productId === productId)!.quantity;
+      subtotal += price * quantity;
       await q(
         'INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity) VALUES ($1, $2, $3, $4, $5)',
-        [id, line.id, line.name, line.price, line.quantity],
+        [id, productId, name, price, quantity],
       );
     }
+    const total = subtotal + deliveryFee;
+    await q('UPDATE orders SET subtotal = $2, total = $3 WHERE id = $1', [id, subtotal, total]);
+    await addEvent(q, id, 'pending', to.fullName);
     return { id, total };
   });
   res.status(201).json(order);
@@ -84,19 +90,13 @@ ordersRouter.post('/', async (req: AuthRequest, res: Response) => {
 
 // Cancels an order that has not been packed yet and puts its items back in stock.
 ordersRouter.post('/:id/cancel', async (req: AuthRequest, res: Response) => {
-  if (!/^\d{1,9}$/.test(String(req.params.id))) return res.status(404).json({ error: 'Order not found' });
-
+  const id = orderId(req.params.id);
   await transaction(async (q) => {
     // The lock makes a second click wait, so the stock cannot be returned twice.
-    const [order] = await q('SELECT status FROM orders WHERE id = $1 AND customer_id = $2 FOR UPDATE', [req.params.id, req.customer!.id]);
+    const [order] = await q('SELECT id, status FROM orders WHERE id = $1 AND customer_id = $2 FOR UPDATE', [id, req.customer!.id]);
     if (!order) throw new RequestError(404, 'Order not found');
-    if (order.status !== 'pending') throw new RequestError(409, 'This order can no longer be cancelled');
-
-    const items = await q<OrderLine>('SELECT product_id AS "productId", quantity FROM order_items WHERE order_id = $1', [req.params.id]);
-    for (const item of inFixedOrder(items)) {
-      await q('UPDATE products SET stock = stock + $1 WHERE id = $2', [item.quantity, item.productId]);
-    }
-    await q("UPDATE orders SET status = 'cancelled' WHERE id = $1", [req.params.id]);
+    if (order.status !== 'pending' && order.status !== 'confirmed') throw new RequestError(409, 'This order can no longer be cancelled');
+    await moveOrder(q, order, 'cancelled', req.customer!.name);
   });
   res.json({ status: 'cancelled' });
 });
@@ -105,5 +105,3 @@ interface OrderLine {
   productId: string;
   quantity: number;
 }
-
-const inFixedOrder = (items: OrderLine[]) => [...items].sort((a, b) => a.productId.localeCompare(b.productId));

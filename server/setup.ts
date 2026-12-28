@@ -68,6 +68,34 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity     INTEGER NOT NULL CHECK (quantity > 0),
   PRIMARY KEY (order_id, product_id)
 );
+
+-- "owner" may open the shop side. A demo account only ever sees demo orders, see demo.ts.
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'owner'));
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS demo BOOLEAN NOT NULL DEFAULT false;
+
+-- What happened to an order, and when.
+CREATE TABLE IF NOT EXISTS order_events (
+  id       SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  kind     TEXT NOT NULL,
+  person   TEXT NOT NULL,
+  at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS order_events_order ON order_events (order_id, id);
+
+-- Every change of stock or price: how much, why and by whom.
+CREATE TABLE IF NOT EXISTS product_changes (
+  id         SERIAL PRIMARY KEY,
+  product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL CHECK (kind IN ('stock', 'price')),
+  change     INTEGER NOT NULL,
+  now        INTEGER NOT NULL,
+  reason     TEXT NOT NULL,
+  person     TEXT NOT NULL,
+  order_id   INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS product_changes_product ON product_changes (product_id, id);
 `;
 
 export async function setupDatabase() {
