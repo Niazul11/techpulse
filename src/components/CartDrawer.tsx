@@ -40,7 +40,7 @@ export default function CartDrawer({ onClose, onCheckout }: { onClose: () => voi
             <li key={product.id} className="flex gap-4 py-4 first:pt-0">
               <ProductImage src={product.images?.[0]} alt="" className="h-20 w-20 shrink-0 rounded-xl" />
               <div className="min-w-0 flex-1">
-                <a href={links.product(product.id)} onClick={onClose} className="line-clamp-2 text-sm font-semibold hover:text-signal" data-plain>
+                <a href={links.product(product.id)} onClick={onClose} className="line-clamp-2 text-sm font-semibold hover:text-signal-ink" data-plain>
                   {product.name}
                 </a>
                 <p className="mt-1 text-sm text-muted">{taka(product.price)} each</p>

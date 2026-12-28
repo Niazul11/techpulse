@@ -1,192 +1,149 @@
-import { useEffect, useRef, useState } from 'react';
-import { Accessibility, Banknote, UserRound, Cpu, Headphones, Heart, Keyboard, Laptop, LogOut, Monitor, Package, Search, ShoppingBag, Smartphone, Truck, Watch } from 'lucide-react';
-import type { Category } from '../types';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Heart, LogOut, Package, Settings, ShoppingBag, UserRound } from 'lucide-react';
+import type { Product } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { useAuth } from '../lib/auth';
 import { useCart } from '../lib/cart';
+import { taka } from '../lib/format';
 import { links, Route } from '../lib/router';
+import Logo from './Logo';
+import SearchBox from './SearchBox';
 import { button } from './ui';
-
-export const CATEGORY_ICONS: Record<Category, typeof Laptop> = {
-  smartphones: Smartphone,
-  laptops: Laptop,
-  'pc-components': Cpu,
-  monitors: Monitor,
-  audio: Headphones,
-  wearables: Watch,
-  accessories: Keyboard,
-};
-
-export function Logo() {
-  return (
-    <a href={links.shop} data-plain className="flex shrink-0 items-center gap-2 rounded-md" aria-label="TechPulse home">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden>
-        <rect width="30" height="30" rx="8" className="fill-signal" />
-        <polyline points="5,16 10,16 12.5,9 16,22 18.5,13 20.5,16 25,16" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="stroke-on-signal" />
-      </svg>
-      <span className="font-display text-xl font-bold tracking-tight">TechPulse</span>
-    </a>
-  );
-}
 
 interface Props {
   route: Route;
-  search: string;
-  onSearch: (text: string) => void;
+  products: Product[];
   onOpenCart: () => void;
   onOpenAuth: () => void;
-  onOpenDisplay: () => void;
+  onOpenSettings: () => void;
   wishlistCount: number;
 }
 
-export default function Header({ route, search, onSearch, onOpenCart, onOpenAuth, onOpenDisplay, wishlistCount }: Props) {
-  const { user, logOut } = useAuth();
-  const { count } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+const topButton = 'relative inline-flex h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold hover:bg-night-raised max-sm:w-9 max-sm:justify-center max-sm:px-0';
 
-  // Close the account menu when the person clicks or tabs outside it.
+export default function Header({ route, products, onOpenCart, onOpenAuth, onOpenSettings, wishlistCount }: Props) {
+  const { user } = useAuth();
+  const { count, subtotal } = useCart();
+  const search = <SearchBox products={products} applied={(route.name === 'shop' && route.search) || ''} />;
+
+  // On a phone only the logo and the search stay in view; the row of categories scrolls away.
+  return (
+    <header className="max-md:contents md:sticky md:top-0 md:z-40">
+      <div className="bg-night text-night-ink max-md:sticky max-md:top-0 max-md:z-40">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 md:gap-8">
+          <a href={links.shop} data-plain className="shrink-0 rounded-md" aria-label="TechPulse home">
+            <Logo />
+          </a>
+          <div className="hidden min-w-0 flex-1 md:block">{search}</div>
+
+          <nav aria-label="Your account" className="ml-auto flex items-center gap-0.5">
+            <a href={links.wishlist} data-plain className={`${topButton} max-sm:hidden`} aria-label={`Wishlist, ${wishlistCount} saved`} aria-current={route.name === 'wishlist' ? 'page' : undefined}>
+              <Heart size={20} aria-hidden />
+              {wishlistCount > 0 && <span aria-hidden>{wishlistCount}</span>}
+            </a>
+            <a href={links.orders} data-plain className={topButton} aria-current={route.name === 'orders' ? 'page' : undefined}>
+              <Package size={20} aria-hidden /> <span className="max-lg:sr-only">My orders</span>
+            </a>
+            <button data-cart onClick={onOpenCart} className={topButton} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+              <span key={count} className={count > 0 ? 'bump relative' : 'relative'}>
+                <ShoppingBag size={20} aria-hidden />
+                {count > 0 && (
+                  <span className="absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-signal px-1 text-[11px] font-bold text-on-signal" aria-hidden>
+                    {count > 99 ? '99+' : count}
+                  </span>
+                )}
+              </span>
+              {/* The width is kept, so nothing beside the cart moves when the amount grows. */}
+              <span className="ml-1.5 hidden min-w-[5.4rem] text-left tabular-nums lg:inline">{count > 0 ? taka(subtotal) : 'Cart'}</span>
+            </button>
+            {user ? (
+              <AccountMenu />
+            ) : (
+              <button onClick={onOpenAuth} className={topButton}>
+                <UserRound size={20} aria-hidden /> <span className="max-sm:sr-only">Sign in</span>
+              </button>
+            )}
+            <button onClick={onOpenSettings} className={`${topButton} justify-center sm:w-11`} aria-label="Settings" title="Settings">
+              <Settings size={20} aria-hidden />
+            </button>
+          </nav>
+        </div>
+        <div className="px-4 pb-3 md:hidden">{search}</div>
+      </div>
+
+      <nav aria-label="Categories" className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 overflow-x-auto px-4 [scrollbar-width:none]">
+          <ul className="flex gap-6">
+            {CATEGORIES.map((c) => (
+              <Tab key={c.slug} href={links.category(c.slug)} active={route.name === 'shop' && route.category === c.slug}>
+                {c.name}
+              </Tab>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function Tab({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
+  return (
+    <li className="shrink-0">
+      <a
+        href={href}
+        data-plain
+        aria-current={active ? 'page' : undefined}
+        className={`block border-b-[3px] py-2.5 text-sm font-semibold ${active ? 'border-signal' : 'border-transparent hover:border-line'}`}
+      >
+        {children}
+      </a>
+    </li>
+  );
+}
+
+// The person's name and role. A click opens "Sign out".
+function AccountMenu() {
+  const { user, logOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // Close the menu when the person clicks or tabs outside it.
   useEffect(() => {
-    if (!menuOpen) return;
-    const close = (e: Event) => !menuRef.current?.contains(e.target as Node) && setMenuOpen(false);
+    if (!open) return;
+    const close = (e: Event) => !menu.current?.contains(e.target as Node) && setOpen(false);
     document.addEventListener('mousedown', close);
     document.addEventListener('focusin', close);
     return () => {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('focusin', close);
     };
-  }, [menuOpen]);
-  const activeCategory = route.name === 'shop' ? route.category : undefined;
+  }, [open]);
 
-  const searchBox = (
-    <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full">
-      <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden />
-      <input
-        type="search"
-        aria-label="Search products"
-        value={search}
-        onChange={(e) => onSearch(e.target.value)}
-        placeholder="Search phones, laptops, brands..."
-        className="h-11 w-full rounded-full border border-line bg-canvas pr-4 pl-10 text-[0.95rem] placeholder:text-muted focus:border-signal focus:bg-surface"
-      />
-    </form>
-  );
-
+  if (!user) return null;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="bg-night text-night-ink">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-1.5 text-xs sm:justify-between">
-          <p className="flex items-center gap-1.5">
-            <Banknote size={14} aria-hidden /> Cash on delivery across Bangladesh
-          </p>
-          <p className="hidden items-center gap-1.5 sm:flex">
-            <Truck size={14} aria-hidden /> Delivery ৳80 inside Dhaka, ৳150 outside
-          </p>
+    <div className="relative" ref={menu} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className={`${topButton} text-left`}>
+        <UserRound size={20} aria-hidden className="lg:hidden" />
+        <span className="max-lg:sr-only">
+          <span className="block max-w-40 truncate leading-tight">{user.name}</span>
+          <span className="block text-xs leading-tight font-normal text-night-muted">Customer</span>
+        </span>
+      </button>
+      {open && (
+        <div className="rise-fast absolute right-0 mt-2 w-60 rounded-xl border border-line bg-surface p-1.5 text-ink shadow-xl">
+          <p className="truncate px-3 py-2 text-sm text-muted">{user.email}</p>
+          <button
+            onClick={() => {
+              setOpen(false);
+              logOut();
+              window.location.hash = links.shop;
+            }}
+            className={`${button.quiet} w-full justify-start`}
+          >
+            <LogOut size={16} aria-hidden /> Sign out
+          </button>
         </div>
-      </div>
-
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 md:gap-6">
-        <Logo />
-        <div className="hidden flex-1 md:block">{searchBox}</div>
-
-        <nav aria-label="Your account" className="ml-auto flex items-center gap-0.5">
-          <button onClick={onOpenDisplay} className={button.icon} aria-label="Display and accessibility settings">
-            <Accessibility size={20} />
-          </button>
-          <a href={links.wishlist} data-plain className={button.icon} aria-label={`Wishlist, ${wishlistCount} saved`} aria-current={route.name === 'wishlist' ? 'page' : undefined}>
-            <Heart size={20} />
-            {wishlistCount > 0 && <Badge n={wishlistCount} />}
-          </a>
-          <a href={links.orders} data-plain className={`${button.icon} hidden sm:inline-flex`} aria-label="My orders" aria-current={route.name === 'orders' ? 'page' : undefined}>
-            <Package size={20} />
-          </a>
-          <button onClick={onOpenCart} className={button.icon} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
-            <ShoppingBag size={20} />
-            {count > 0 && (
-              <span key={count} className="bump absolute inset-0">
-                <Badge n={count} />
-              </span>
-            )}
-          </button>
-
-          {user ? (
-            <div className="relative ml-1" ref={menuRef}>
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-expanded={menuOpen}
-                className="flex h-10 items-center gap-2 rounded-full border border-line pr-3 pl-1 text-sm font-semibold hover:border-signal"
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-signal-soft text-signal" aria-hidden>
-                  {user.name.charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden max-w-28 truncate lg:inline">{user.name}</span>
-                <span className="sr-only lg:hidden">Account menu</span>
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-xl" onKeyDown={(e) => e.key === 'Escape' && setMenuOpen(false)}>
-                  <p className="truncate px-3 pt-2 pb-1 text-sm font-semibold">{user.name}</p>
-                  <p className="truncate px-3 pb-2 text-xs text-muted">{user.email}</p>
-                  <a href={links.orders} data-plain onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-sunken">
-                    <Package size={16} aria-hidden /> My orders
-                  </a>
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      logOut();
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-sunken"
-                  >
-                    <LogOut size={16} aria-hidden /> Sign out
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <span className="ml-1 hidden sm:block">
-                <button onClick={onOpenAuth} className={`${button.primary} py-2 whitespace-nowrap`}>
-                  Sign in
-                </button>
-              </span>
-              <button onClick={onOpenAuth} className={`${button.icon} sm:hidden`} aria-label="Sign in">
-                <UserRound size={20} />
-              </button>
-            </>
-          )}
-        </nav>
-      </div>
-
-      <div className="px-4 pb-3 md:hidden">{searchBox}</div>
-
-      <nav aria-label="Categories" className="border-t border-line">
-        <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-1.5">
-          {CATEGORIES.map((c) => {
-            const Icon = CATEGORY_ICONS[c.slug];
-            const active = activeCategory === c.slug;
-            return (
-              <li key={c.slug} className="shrink-0">
-                <a
-                  href={links.category(c.slug)}
-                  data-plain
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${active ? 'bg-signal-soft text-signal' : 'text-muted hover:bg-sunken hover:text-ink'}`}
-                >
-                  <Icon size={17} aria-hidden />
-                  {c.name}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </header>
-  );
-}
-
-function Badge({ n }: { n: number }) {
-  return (
-    <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-spark px-1 text-[11px] font-bold text-on-spark" aria-hidden>
-      {n > 99 ? '99+' : n}
-    </span>
+      )}
+    </div>
   );
 }

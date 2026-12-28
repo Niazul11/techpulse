@@ -22,13 +22,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={(message, action) => setToast({ id: Date.now(), message, action })}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[7.25rem] z-[60] flex justify-center px-4 sm:justify-end sm:pr-6">
         {toast && (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-3 rounded-xl bg-night py-2.5 pr-2 pl-4 text-sm text-night-ink shadow-lg shadow-black/20"
+            className="rise-fast pointer-events-auto flex items-center gap-3 rounded-xl bg-night py-2.5 pr-2 pl-4 text-sm text-night-ink shadow-lg shadow-black/20"
           >
-            <CircleCheck size={18} className="shrink-0 text-spark" aria-hidden />
+            <CircleCheck size={18} className="shrink-0 text-signal" aria-hidden />
             <span>{toast.message}</span>
             {toast.action && (
               <button
@@ -36,7 +36,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   toast.action!.onClick();
                   setToast(null);
                 }}
-                className="rounded-lg px-2.5 py-1 font-semibold text-spark hover:bg-night-raised"
+                className="rounded-lg px-2.5 py-1 font-semibold text-signal hover:bg-night-raised"
               >
                 {toast.action.label}
               </button>

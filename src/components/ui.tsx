@@ -6,15 +6,15 @@ import { taka } from '../lib/format';
 
 export const button = {
   primary:
-    'inline-flex items-center justify-center gap-2 rounded-[10px] bg-signal px-4 py-2.5 text-sm font-semibold text-on-signal hover:bg-signal-strong disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex items-center justify-center gap-2 rounded-lg bg-signal px-4 py-2.5 text-sm font-semibold text-on-signal hover:bg-signal-strong disabled:cursor-not-allowed disabled:opacity-50',
   secondary:
-    'inline-flex items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-signal hover:text-signal disabled:opacity-50',
-  quiet: 'inline-flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium text-ink hover:bg-sunken',
-  icon: 'relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-ink hover:bg-sunken',
+    'inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-signal hover:text-signal-ink disabled:opacity-50',
+  quiet: 'inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sunken',
+  icon: 'relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-sunken',
 };
 
 export const inputClass =
-  'h-11 w-full rounded-[10px] border border-line bg-surface px-3 text-[0.95rem] text-ink placeholder:text-muted focus:border-signal';
+  'h-11 w-full rounded-lg border border-line bg-surface px-3 text-[0.95rem] text-ink placeholder:text-muted focus:border-signal';
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -29,7 +29,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export function ErrorText({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-sm font-medium text-danger">
+    <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-medium text-danger">
       {message}
     </p>
   );
@@ -154,14 +154,14 @@ export function StockNote({ stock }: { stock: number }) {
 
 export function Stepper({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) {
   return (
-    <div className="inline-flex h-10 items-center rounded-[10px] border border-line" role="group" aria-label={`Quantity for ${label}`}>
-      <button className="flex h-full w-9 items-center justify-center rounded-l-[10px] hover:bg-sunken disabled:opacity-40" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Decrease quantity">
+    <div className="inline-flex h-10 items-center rounded-lg border border-line" role="group" aria-label={`Quantity for ${label}`}>
+      <button className="flex h-full w-9 items-center justify-center rounded-l-lg hover:bg-sunken disabled:opacity-40" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Decrease quantity">
         <Minus size={15} />
       </button>
       <span className="w-8 text-center text-sm font-semibold" aria-live="polite">
         {value}
       </span>
-      <button className="flex h-full w-9 items-center justify-center rounded-r-[10px] hover:bg-sunken disabled:opacity-40" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Increase quantity">
+      <button className="flex h-full w-9 items-center justify-center rounded-r-lg hover:bg-sunken disabled:opacity-40" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Increase quantity">
         <Plus size={15} />
       </button>
     </div>
@@ -174,7 +174,7 @@ export function Switch({ checked, onChange, label, description }: { checked: boo
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start justify-between gap-4 rounded-[10px] py-2 text-left"
+      className="flex w-full items-start justify-between gap-4 rounded-lg py-2 text-left"
     >
       <span>
         <span className="block text-sm font-semibold">{label}</span>
@@ -206,7 +206,7 @@ export function Segmented<T extends string>({
         {options.map((o) => (
           <label
             key={o.value}
-            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-2 py-2 text-sm font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-signal ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-signal ${
               value === o.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
             }`}
           >
@@ -223,7 +223,7 @@ export function Segmented<T extends string>({
 export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-surface px-6 py-14 text-center">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-signal-soft text-signal" aria-hidden>
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-signal-soft text-signal-ink" aria-hidden>
         {icon}
       </div>
       <h2 className="text-lg font-semibold">{title}</h2>

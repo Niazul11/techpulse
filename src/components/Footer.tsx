@@ -1,5 +1,6 @@
 import { Github } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
+import Logo from './Logo';
 import { links } from '../lib/router';
 
 export default function Footer() {
@@ -7,8 +8,8 @@ export default function Footer() {
     <footer className="mt-16 bg-night text-night-ink">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="font-display text-xl font-bold">TechPulse</p>
-          <p className="mt-3 max-w-xs text-sm text-night-muted">Phones, laptops, PC parts and accessories, delivered anywhere in Bangladesh. Pay when it arrives.</p>
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm text-night-muted">Phones, laptops, PC parts and accessories, delivered anywhere in Bangladesh. Pay when it arrives.</p>
         </div>
 
         <nav aria-labelledby="footer-shop">

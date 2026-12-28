@@ -4,19 +4,22 @@ import type { Category } from '../types';
 import { changePage } from './motion';
 
 export type Route =
-  | { name: 'shop'; category?: Category }
+  | { name: 'shop'; category?: Category; budget?: number; search?: string }
   | { name: 'product'; id: string }
   | { name: 'wishlist' }
   | { name: 'orders' }
-  | { name: 'checkout' };
+  | { name: 'checkout' }
+  | { name: 'compare' };
 
 export const links = {
   shop: '#/',
-  category: (slug: Category) => `#/c/${slug}`,
+  category: (slug: Category, budget?: number) => `#/c/${slug}${budget ? `/${budget}` : ''}`,
   product: (id: string) => `#/product/${encodeURIComponent(id)}`,
   wishlist: '#/wishlist',
   orders: '#/orders',
   checkout: '#/checkout',
+  compare: '#/compare',
+  search: (text: string) => `#/search/${encodeURIComponent(text)}`,
 };
 
 // A badly encoded link (such as #/x/%) should open a normal page, not crash the app.
@@ -29,10 +32,11 @@ function decode(text: string) {
 }
 
 function parse(hash: string): Route {
-  const [page, param] = hash.replace(/^#\/?/, '').split('/');
+  const [page, param, amount] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'product' && param) return { name: 'product', id: decode(param) };
-  if (page === 'c' && param) return { name: 'shop', category: param as Category };
-  if (page === 'wishlist' || page === 'orders' || page === 'checkout') return { name: page };
+  if (page === 'c' && param) return { name: 'shop', category: param as Category, budget: Number(amount) > 0 ? Number(amount) : undefined };
+  if (page === 'search' && param) return { name: 'shop', search: decode(param) };
+  if (page === 'wishlist' || page === 'orders' || page === 'checkout' || page === 'compare') return { name: page };
   return { name: 'shop' };
 }
 
