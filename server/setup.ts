@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { pool, queryOne } from './db.js';
 import { SAMPLE_PRODUCTS } from './products.js';
 
-// Raise this number when the starting catalogue changes, so existing shops get the new pictures.
-const CATALOGUE_VERSION = '3';
+// Raise this number when the starting catalogue changes, so existing shops get the new products and pictures.
+const CATALOGUE_VERSION = '4';
 
 const TABLES = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -104,22 +104,13 @@ export async function setupDatabase() {
   const saved = await queryOne<{ value: string }>("SELECT value FROM app_settings WHERE key = 'catalogue_version'");
   if (saved?.value === CATALOGUE_VERSION) return;
 
-  const existing = await queryOne<{ count: string }>('SELECT COUNT(*) AS count FROM products');
-  if (Number(existing?.count) === 0) {
-    for (const [index, p] of SAMPLE_PRODUCTS.entries()) {
-      await pool.query(
-        `INSERT INTO products (id, name, brand, category, price, mrp, images, stock, warranty, description, specs, sort_order)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-        [p.id, p.name, p.brand, p.category, p.price, p.mrp ?? null, p.images, p.stock, p.warranty, p.description, p.specs, index],
-      );
-    }
-    console.log(`Added ${SAMPLE_PRODUCTS.length} products`);
-  } else {
-    // The shop already has products: only refresh the pictures, so stock and orders are not touched.
+  // Products the shop already has keep their price and stock; only their picture and place in the list are refreshed.
+  for (const [index, p] of SAMPLE_PRODUCTS.entries()) {
     await pool.query(
-      `UPDATE products SET images = ARRAY[new.picture]
-       FROM unnest($1::text[], $2::text[]) AS new(id, picture) WHERE products.id = new.id`,
-      [SAMPLE_PRODUCTS.map((p) => p.id), SAMPLE_PRODUCTS.map((p) => p.images[0])],
+      `INSERT INTO products (id, name, brand, category, price, mrp, images, stock, warranty, description, specs, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+       ON CONFLICT (id) DO UPDATE SET images = EXCLUDED.images, sort_order = EXCLUDED.sort_order`,
+      [p.id, p.name, p.brand, p.category, p.price, p.mrp ?? null, p.images, p.stock, p.warranty, p.description, p.specs, index],
     );
   }
 

@@ -381,6 +381,69 @@ export const SAMPLE_PRODUCTS: Product[] = [
     }
   },
   {
+    "id": "prod-sp-08",
+    "name": "Xiaomi Redmi 13C (6GB/128GB - Midnight Black)",
+    "brand": "Xiaomi",
+    "category": "smartphones",
+    "price": 14999,
+    "mrp": 15999,
+    "images": ["/products/prod-sp-08.svg"],
+    "stock": 26,
+    "warranty": "1 Year Xiaomi Official Warranty",
+    "description": "A large 90Hz screen, a 50MP camera and a 5000mAh battery that lasts the day, for people who want a dependable first smartphone.",
+    "specs": {
+      "display": "6.74-inch HD+ 90Hz",
+      "chipset": "MediaTek Helio G85 (12nm)",
+      "ram": "6 GB",
+      "storage": "128 GB",
+      "camera": "50MP Main",
+      "battery": "5000 mAh",
+      "charging": "18W Fast Charging"
+    }
+  },
+  {
+    "id": "prod-sp-09",
+    "name": "Samsung Galaxy A05 (4GB/64GB - Silver)",
+    "brand": "Samsung",
+    "category": "smartphones",
+    "price": 15999,
+    "mrp": 17599,
+    "images": ["/products/prod-sp-09.svg"],
+    "stock": 19,
+    "warranty": "1 Year Samsung Official Warranty",
+    "description": "A simple Samsung phone with a 6.7-inch screen, a 50MP camera and 25W charging.",
+    "specs": {
+      "display": "6.7-inch HD+ PLS LCD",
+      "chipset": "MediaTek Helio G85 (12nm)",
+      "ram": "4 GB",
+      "storage": "64 GB",
+      "camera": "50MP Main + 2MP Depth",
+      "battery": "5000 mAh",
+      "charging": "25W Fast Charging"
+    }
+  },
+  {
+    "id": "prod-sp-10",
+    "name": "Realme C53 (6GB/128GB - Champion Gold)",
+    "brand": "Realme",
+    "category": "smartphones",
+    "price": 14499,
+    "mrp": 15499,
+    "images": ["/products/prod-sp-10.svg"],
+    "stock": 17,
+    "warranty": "1 Year Brand Warranty",
+    "description": "A slim phone with a 90Hz screen, 33W charging and plenty of storage for photos.",
+    "specs": {
+      "display": "6.74-inch HD+ 90Hz",
+      "chipset": "Unisoc Tiger T612 (12nm)",
+      "ram": "6 GB",
+      "storage": "128 GB",
+      "camera": "50MP Main",
+      "battery": "5000 mAh",
+      "charging": "33W Fast Charging"
+    }
+  },
+  {
     "id": "prod-lp-01",
     "name": "Apple MacBook Air M3 (13.6-inch 8-CPU/10-GPU 16GB/512GB - Space Grey)",
     "brand": "Apple",
@@ -538,6 +601,46 @@ export const SAMPLE_PRODUCTS: Product[] = [
       "storage": "1 TB PCIe Gen4 NVMe M.2 SSD",
       "screenSize": "16.0-inch WQXGA (2560x1600) 165Hz IPS sRGB 100%",
       "battery": "90Wh 4-cell Li-ion"
+    }
+  },
+  {
+    "id": "prod-lp-07",
+    "name": "Lenovo IdeaPad Slim 3i (Core i3-1215U / 8GB RAM / 512GB SSD)",
+    "brand": "Lenovo",
+    "category": "laptops",
+    "price": 52000,
+    "mrp": 56400,
+    "images": ["/products/prod-lp-07.svg"],
+    "stock": 12,
+    "warranty": "2 Years Lenovo Official Warranty",
+    "description": "A light everyday laptop for classes, office work and video calls, with a 15.6-inch Full HD screen.",
+    "specs": {
+      "cpu": "Intel Core i3-1215U (6 Cores)",
+      "gpu": "Intel UHD Graphics",
+      "ram": "8 GB DDR4",
+      "storage": "512 GB NVMe SSD",
+      "screenSize": "15.6-inch FHD (1920x1080)",
+      "battery": "38 Wh"
+    }
+  },
+  {
+    "id": "prod-lp-08",
+    "name": "Acer Aspire Lite AL15-41 (Ryzen 5 7430U / 16GB RAM / 512GB SSD)",
+    "brand": "Acer",
+    "category": "laptops",
+    "price": 58500,
+    "mrp": 62150,
+    "images": ["/products/prod-lp-08.svg"],
+    "stock": 10,
+    "warranty": "2 Years Acer Official Warranty",
+    "description": "Six cores and 16GB of memory at a student price. The memory can be raised to 32GB later.",
+    "specs": {
+      "cpu": "AMD Ryzen 5 7430U (6 Cores)",
+      "gpu": "AMD Radeon Graphics",
+      "ram": "16 GB DDR4 3200MHz (2x8GB)",
+      "storage": "512 GB NVMe SSD",
+      "screenSize": "15.6-inch FHD (1920x1080)",
+      "battery": "36 Wh"
     }
   },
   {
@@ -874,6 +977,25 @@ export const SAMPLE_PRODUCTS: Product[] = [
     }
   },
   {
+    "id": "prod-mon-06",
+    "name": "Xiaomi A24i (23.8-inch Full HD 100Hz IPS Monitor)",
+    "brand": "Xiaomi",
+    "category": "monitors",
+    "price": 12999,
+    "mrp": 14500,
+    "images": ["/products/prod-mon-06.svg"],
+    "stock": 15,
+    "warranty": "2 Years Brand Warranty",
+    "description": "A slim Full HD monitor with a smooth 100Hz picture for study, office work and light gaming.",
+    "specs": {
+      "screenSize": "23.8-inch",
+      "resolution": "1920x1080 (Full HD)",
+      "refreshRate": "100Hz",
+      "panelType": "IPS",
+      "ports": "1x HDMI, 1x DisplayPort"
+    }
+  },
+  {
     "id": "prod-au-01",
     "name": "Sony WH-1000XM5 Wireless Noise Canceling Headphones (Black)",
     "brand": "Sony",
@@ -963,6 +1085,40 @@ export const SAMPLE_PRODUCTS: Product[] = [
     }
   },
   {
+    "id": "prod-au-06",
+    "name": "QCY T13 True Wireless Earbuds (Black)",
+    "brand": "QCY",
+    "category": "audio",
+    "price": 1750,
+    "mrp": 1990,
+    "images": ["/products/prod-au-06.svg"],
+    "stock": 40,
+    "warranty": "6 Months Warranty",
+    "description": "Small earbuds with four microphones for clear calls and up to 40 hours of playtime with the case.",
+    "specs": {
+      "connectivity": "Bluetooth 5.1",
+      "anc": "Call noise reduction (ENC)",
+      "battery": "8 Hours / 40 Hours with case"
+    }
+  },
+  {
+    "id": "prod-au-07",
+    "name": "Edifier W820NB Plus Wireless Noise Cancelling Headphones (Grey)",
+    "brand": "Edifier",
+    "category": "audio",
+    "price": 6190,
+    "mrp": 6650,
+    "images": ["/products/prod-au-07.svg"],
+    "stock": 13,
+    "warranty": "1 Year Warranty",
+    "description": "Noise cancelling over-ear headphones with 40mm drivers and Hi-Res Audio over LDAC, without the high price.",
+    "specs": {
+      "connectivity": "Bluetooth 5.2 & USB-C (LDAC)",
+      "anc": "Active Noise Cancellation",
+      "battery": "33 Hours (ANC ON) / 49 Hours (ANC OFF)"
+    }
+  },
+  {
     "id": "prod-wa-01",
     "name": "Apple Watch Series 9 GPS (45mm Midnight Aluminum Case with Sport Band)",
     "brand": "Apple",
@@ -1014,6 +1170,42 @@ export const SAMPLE_PRODUCTS: Product[] = [
       "connectivity": "Bluetooth, ANT+, Wi-Fi, Multi-Band GPS",
       "waterResistance": "5 ATM Swim-rated",
       "battery": "Up to 13 Days (Smartwatch Mode) / 20 Hours (GPS)"
+    }
+  },
+  {
+    "id": "prod-wa-04",
+    "name": "Xiaomi Smart Band 8 (Graphite Black)",
+    "brand": "Xiaomi",
+    "category": "wearables",
+    "price": 3990,
+    "mrp": 4490,
+    "images": ["/products/prod-wa-04.svg"],
+    "stock": 30,
+    "warranty": "6 Months Warranty",
+    "description": "A light band that counts steps, sleep and heart rate, and needs charging about twice a month.",
+    "specs": {
+      "display": "1.62-inch AMOLED 192x490",
+      "battery": "190 mAh (Up to 16 Days)",
+      "connectivity": "Bluetooth 5.1",
+      "waterResistance": "5ATM"
+    }
+  },
+  {
+    "id": "prod-wa-05",
+    "name": "Amazfit Bip 5 (Soft Black)",
+    "brand": "Amazfit",
+    "category": "wearables",
+    "price": 6890,
+    "mrp": 7799,
+    "images": ["/products/prod-wa-05.svg"],
+    "stock": 14,
+    "warranty": "1 Year Warranty",
+    "description": "A large 1.91-inch screen, Bluetooth calls from the wrist and built-in GPS for walks and runs.",
+    "specs": {
+      "display": "1.91-inch TFT",
+      "battery": "300 mAh (Up to 10 Days)",
+      "connectivity": "Bluetooth 5.2, GPS",
+      "waterResistance": "IP68"
     }
   },
   {
@@ -1100,6 +1292,38 @@ export const SAMPLE_PRODUCTS: Product[] = [
       "connectivity": "Quantum 2.0 Dual Wireless (2.4GHz + BT 5.0) & Type-C",
       "battery": "Up to 40 hours wireless playtime",
       "weight": "890g Aircraft-grade Aluminum"
+    }
+  },
+  {
+    "id": "prod-ac-06",
+    "name": "Baseus GaN5 Pro 65W Fast Charger (2 USB-C + 1 USB)",
+    "brand": "Baseus",
+    "category": "accessories",
+    "price": 2650,
+    "mrp": 3465,
+    "images": ["/products/prod-ac-06.svg"],
+    "stock": 28,
+    "warranty": "12 Months Warranty",
+    "description": "One small charger for the laptop, the phone and the earbuds at the same time.",
+    "specs": {
+      "powerDraw": "65W Max Output",
+      "ports": "2x USB-C, 1x USB-A"
+    }
+  },
+  {
+    "id": "prod-ac-07",
+    "name": "Logitech M185 Wireless Mouse (Grey)",
+    "brand": "Logitech",
+    "category": "accessories",
+    "price": 1190,
+    "mrp": 1350,
+    "images": ["/products/prod-ac-07.svg"],
+    "stock": 45,
+    "warranty": "1 Year Warranty",
+    "description": "A simple wireless mouse that works as soon as it is plugged in and runs about a year on one battery.",
+    "specs": {
+      "connectivity": "2.4GHz USB Receiver",
+      "battery": "1x AA (Up to 12 Months)"
     }
   }
 ];

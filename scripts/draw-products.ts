@@ -233,6 +233,34 @@ function watch(body: string, strap: string, face: 'square' | 'classic' | 'sport'
   return shadow(120, 730) + band + bezel + circle(400, 400, 136, '#0b0c10') + inside + rect(558, 340, 18, 34, 6, shade(body, 0.25)) + rect(558, 426, 18, 34, 6, shade(body, 0.25));
 }
 
+function band(strap: string) {
+  return (
+    shadow(90, 740) +
+    `<path d="M334 270 l10 -170 q2 -20 22 -20 h68 q20 0 22 20 l10 170z M334 530 l10 170 q2 20 22 20 h68 q20 0 22 -20 l10 -170z" fill="${metal(strap)}" ${edge(strap)}/>` +
+    rect(316, 208, 168, 384, 78, metal('#3a3d45'), edge('#3a3d45')) +
+    rect(330, 222, 140, 356, 66, '#0b0c10') +
+    label(400, 366, 62, '10', '#ffffff') +
+    label(400, 432, 62, '09', '#ffc23d') +
+    line('M366 484 h68', '#3de0ff', 8) +
+    line('M366 508 h42', '#a4f13b', 8)
+  );
+}
+
+function charger(color: string) {
+  const port = (y: number) => rect(372, y, 56, 22, 11, '#0b0c10', 'stroke="#8c929d" stroke-width="3"');
+  return (
+    shadow(150, 690) +
+    rect(336, 116, 24, 90, 5, gradient('#f1f3f6', '#aab0ba')) +
+    rect(440, 116, 24, 90, 5, gradient('#f1f3f6', '#aab0ba')) +
+    rect(262, 190, 276, 488, 52, metal(color), edge(color)) +
+    label(400, 306, 60, '65 W', isDark(color) ? '#ffffff' : '#23262e') +
+    port(400) +
+    port(464) +
+    rect(364, 530, 72, 34, 5, '#0b0c10', 'stroke="#8c929d" stroke-width="3"') +
+    circle(400, 622, 6, '#5fd18f')
+  );
+}
+
 function powerBank(color: string) {
   return (
     shadow(140, 712) +
@@ -306,6 +334,9 @@ const PICTURES: Record<string, [string, () => string]> = {
   'prod-sp-05b': ['#e3f0f6', () => phone('#bfd8e6', 'column', SEA)],
   'prod-sp-04': ['#e9e9ea', () => phone('#4b4d51', 'glyph', ['#23252b', '#8a8f9c'])],
   'prod-sp-04b': ['#f1efea', () => phone('#eceae3', 'glyph', ['#23252b', '#8a8f9c'])],
+  'prod-sp-08': ['#e6e7ec', () => phone('#2a2c31', 'column', DAWN)],
+  'prod-sp-09': ['#eceef1', () => phone('#c9ccd2', 'column', LEAF)],
+  'prod-sp-10': ['#f5eedd', () => phone('#dcc48f', 'triangle', SEA)],
 
   'prod-lp-01': ['#e6e9ee', () => laptop('#a5a9b0', VIOLET)],
   'prod-lp-01b': ['#e7e7ea', () => laptop('#3a3c42', DAWN)],
@@ -315,6 +346,8 @@ const PICTURES: Record<string, [string, () => string]> = {
   'prod-lp-04': ['#edf0f3', () => laptop('#dfe2e6', DAWN)],
   'prod-lp-05': ['#e6e8ee', () => laptop('#7a808c', SEA)],
   'prod-lp-06': ['#e9e5f2', () => laptop('#24262d', NIGHT, true)],
+  'prod-lp-07': ['#e6e9ee', () => laptop('#8f959f', SEA)],
+  'prod-lp-08': ['#eceef2', () => laptop('#c3c7ce', LEAF)],
 
   'prod-pc-ram-01': ['#e8e6f3', () => memory('#26282f', 2, true)],
   'prod-pc-ram-02': ['#eceef3', () => memory('#c4c8d0', 2, true)],
@@ -335,22 +368,29 @@ const PICTURES: Record<string, [string, () => string]> = {
   'prod-mon-03': ['#e4eef0', () => monitor(SEA, '#3dc7ff')],
   'prod-mon-04': ['#e6e9f2', () => monitor(DAWN, '#3dc7ff', true)],
   'prod-mon-05': ['#f2ebe4', () => monitor(LEAF, '#f08a24')],
+  'prod-mon-06': ['#eaebee', () => monitor(SEA, '#f26b21')],
 
   'prod-au-01': ['#e8e9ed', () => headphones('#2b2d33', '#d9a066')],
   'prod-au-02': ['#e9edf3', () => earbuds('#f7f8fa')],
   'prod-au-03': ['#efece7', () => headphones('#eceae5', '#a9a49a')],
   'prod-au-04': ['#e3e9f3', () => headphones('#3b4660', '#3dc7ff')],
   'prod-au-05': ['#f1ebdf', () => speaker('#24252a', '#c9a24d')],
+  'prod-au-06': ['#e8e9ec', () => earbuds('#2b2d33')],
+  'prod-au-07': ['#e8eaed', () => headphones('#8d939d', '#ffffff')],
 
   'prod-wa-01': ['#e6e8ee', () => watch('#2b303c', '#262b36', 'square')],
   'prod-wa-02': ['#e8e8eb', () => watch('#33353b', '#26282e', 'classic')],
   'prod-wa-03': ['#def1f3', () => watch('#2b2d33', '#23a6b5', 'sport')],
+  'prod-wa-04': ['#eaebee', () => band('#2b2d33')],
+  'prod-wa-05': ['#e6eaf0', () => watch('#34373d', '#3b3e45', 'square')],
 
   'prod-ac-01': ['#e7e8ec', () => powerBank('#2f3138')],
   'prod-ac-02': ['#efece8', () => keyboard('#565b66', '#e9eaee', '#f08a3c', false)],
   'prod-ac-03': ['#e8e9ec', () => mouse('#45484f', '#a5a9b0', true)],
   'prod-ac-04': ['#e4eee6', () => mouse('#25272c', '#52c95f', false)],
   'prod-ac-05': ['#eae7ee', () => keyboard('#23252b', '#3a3d46', '#e8622a', true)],
+  'prod-ac-06': ['#e9ebef', () => charger('#e6e8ec')],
+  'prod-ac-07': ['#eceded', () => mouse('#7f848c', '#2f8fe0', false)],
 };
 
 export const PICTURE_IDS = Object.keys(PICTURES);
