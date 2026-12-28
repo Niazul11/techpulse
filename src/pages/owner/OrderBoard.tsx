@@ -1,12 +1,12 @@
 // Every order as a card in the column of its step. One button moves it to the next column.
 import { useEffect, useState } from 'react';
 import { ArrowRight, Phone, PhoneMissed, Printer } from 'lucide-react';
-import type { OrderStatus, OwnerOrder } from '../../types';
+import type { OrderEvent, OrderStatus, OwnerOrder } from '../../types';
 import Memo from '../../components/Memo';
 import { button, Dialog, ErrorText, ProductImage } from '../../components/ui';
 import { ago, dayAndTime, taka } from '../../lib/format';
 import { slideOrder } from '../../lib/motion';
-import { STEP_ACTION, STEP_NAME } from '../../lib/steps';
+import { nextSteps, STEP_ACTION, STEP_NAME } from '../../lib/steps';
 import { loadOwnerOrders, markNoAnswer, moveOrder } from '../../lib/store';
 import { useToast } from '../../lib/toast';
 import { modelName } from '../../lib/versions';
@@ -21,6 +21,7 @@ const COLUMNS: { title: string; has: OrderStatus[]; empty: string }[] = [
 const SHOWN_FINISHED = 8;
 
 const missedCalls = (o: OwnerOrder) => o.events.filter((e) => e.kind === 'no_answer').length;
+const withEvent = (o: OwnerOrder, kind: OrderEvent['kind']) => [...o.events, { kind, person: '', at: new Date().toISOString() }];
 const bump = (o: OwnerOrder) => o.events.at(-1)?.at ?? o.createdAt;
 
 export default function OrderBoard({ search, onStockChange }: { search: string; onStockChange: () => Promise<void> }) {
@@ -35,19 +36,22 @@ export default function OrderBoard({ search, onStockChange }: { search: string; 
     loadOwnerOrders().then(setOrders).catch((err) => setError(err.message));
   }, []);
 
-  // Saves one change, then reads the orders again so the board shows what is in the database.
-  async function save(order: OwnerOrder, work: () => Promise<unknown>, message: string) {
+  // Shows the change at once and saves it. Then the orders are read again, so the board ends up with what is in the
+  // database. When saving fails, the order goes back to where it was.
+  async function save(order: OwnerOrder, changed: OwnerOrder, work: () => Promise<unknown>, message: string) {
     if (busy) return;
     setBusy(true);
+    const show = (o: OwnerOrder) => setOrders((all) => all && all.map((x) => (x.id === o.id ? o : x)));
+    slideOrder(order.id, () => show(changed));
     try {
       await work();
       toast(message);
     } catch (err) {
+      slideOrder(order.id, () => show(order));
       toast((err as Error).message);
     }
     try {
-      const fresh = await loadOwnerOrders();
-      slideOrder(order.id, () => setOrders(fresh));
+      setOrders(await loadOwnerOrders());
     } catch (err) {
       setError((err as Error).message);
     }
@@ -57,9 +61,14 @@ export default function OrderBoard({ search, onStockChange }: { search: string; 
   function move(order: OwnerOrder, to: OrderStatus) {
     const ends = to === 'cancelled' || to === 'returned';
     if (ends && !window.confirm(`Order #${order.id}: ${STEP_ACTION[to].toLowerCase()}? Its products go back into stock.`)) return;
-    save(order, () => moveOrder(order.id, to), `Order #${order.id}: ${STEP_NAME[to].toLowerCase()}`).then(() => {
+    const changed = { ...order, status: to, next: nextSteps(to), events: withEvent(order, to) };
+    save(order, changed, () => moveOrder(order.id, to), `Order #${order.id}: ${STEP_NAME[to].toLowerCase()}`).then(() => {
       if (ends) onStockChange().catch(() => {});
     });
+  }
+
+  function noAnswer(order: OwnerOrder) {
+    save(order, { ...order, events: withEvent(order, 'no_answer') }, () => markNoAnswer(order.id), `Order #${order.id}: call again later`);
   }
 
   const text = search.trim().toLowerCase();
@@ -89,7 +98,7 @@ export default function OrderBoard({ search, onStockChange }: { search: string; 
                 {cards.length === 0 && <p className="px-1.5 pb-3 text-sm text-muted">{column.empty}</p>}
                 <ul className="space-y-2.5">
                   {cards.map((o) => (
-                    <OrderCard key={o.id} order={o} busy={busy} onOpen={() => setOpenId(o.id)} onMove={(to) => move(o, to)} onNoAnswer={() => save(o, () => markNoAnswer(o.id), `Order #${o.id}: call again later`)} />
+                    <OrderCard key={o.id} order={o} busy={busy} onOpen={() => setOpenId(o.id)} onMove={(to) => move(o, to)} onNoAnswer={() => noAnswer(o)} />
                   ))}
                 </ul>
                 {all.length > cards.length && <p className="px-1.5 pt-3 pb-1 text-sm text-muted">and {all.length - cards.length} older</p>}
