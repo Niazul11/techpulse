@@ -8,6 +8,7 @@ if (!/^postgres(ql)?:\/\/[^/]*@(localhost|127\.0\.0\.1)(:\d+)?\/\w*test\w*$/.tes
 }
 process.env.DATABASE_URL = url;
 process.env.JWT_SECRET = 'only-for-tests';
+process.env.DEMO = 'on';
 
 const { pool, query } = await import('../server/db.js');
 const { setupDatabase } = await import('../server/setup.js');

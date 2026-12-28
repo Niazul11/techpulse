@@ -8,6 +8,8 @@ export interface Customer {
   id: number;
   name: string;
   email: string;
+  role: 'customer' | 'owner';
+  demo: boolean;
 }
 
 export interface AuthRequest extends Request {
@@ -42,7 +44,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
 
   const hash = await bcrypt.hash(password, 10);
   const customer = await queryOne<Customer>(
-    'INSERT INTO customers (name, email, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, name, email',
+    'INSERT INTO customers (name, email, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, name, email, role, demo',
     [name, email, hash],
   );
   // No row back means the email is already used.
@@ -58,7 +60,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
   const attempt = `${req.ip} ${email}`;
   if (tooManyFailures(attempt)) return res.status(429).json({ error: 'Too many wrong passwords. Please try again in 15 minutes.' });
 
-  const row = await queryOne('SELECT id, name, email, password_hash FROM customers WHERE email = $1', [email]);
+  const row = await queryOne('SELECT id, name, email, role, demo, password_hash FROM customers WHERE email = $1', [email]);
   const matches = await bcrypt.compare(password, row?.password_hash ?? NO_USER_HASH);
   if (!row || !matches) {
     addFailure(attempt);
@@ -66,7 +68,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
   }
   clearFailures(attempt);
 
-  signIn(res, { id: row.id, name: row.name, email: row.email });
+  signIn(res, { id: row.id, name: row.name, email: row.email, role: row.role, demo: row.demo });
 });
 
 authRouter.get('/me', requireLogin, (req: AuthRequest, res: Response) => {
@@ -80,10 +82,18 @@ export function requireLogin(req: AuthRequest, res: Response, next: NextFunction
   if (!token) return res.status(401).json({ error: 'Please sign in' });
 
   try {
-    const { id, name, email } = jwt.verify(token, jwtSecret()) as Customer;
-    req.customer = { id, name, email };
+    const { id, name, email, role = 'customer', demo = false } = jwt.verify(token, jwtSecret()) as Customer;
+    req.customer = { id, name, email, role, demo };
     next();
   } catch {
     res.status(401).json({ error: 'Session expired, please sign in again' });
   }
+}
+
+// For the shop side. The role is read from the database, so taking it away works at once
+// and not only after the 7 days of the token.
+export async function requireOwner(req: AuthRequest, res: Response, next: NextFunction) {
+  const row = await queryOne<{ role: string }>('SELECT role FROM customers WHERE id = $1', [req.customer!.id]);
+  if (row?.role !== 'owner') return res.status(403).json({ error: 'Only the shop owner can open this' });
+  next();
 }
