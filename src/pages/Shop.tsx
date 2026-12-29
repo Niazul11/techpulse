@@ -3,7 +3,7 @@ import { LayoutGrid, List, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import type { Category, Product } from '../types';
 import { CATEGORIES } from '../data/categories';
 import Filters, { FilterState, hasFilters, NO_FILTERS, Sort } from '../components/Filters';
-import ProductCard, { ProductCardSkeleton } from '../components/ProductCard';
+import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import BudgetFinder from '../components/BudgetFinder';
 import { button, Dialog, discountPercent, EmptyState } from '../components/ui';
@@ -17,7 +17,6 @@ const VIEW_KEY = 'techpulse-view';
 
 interface Props {
   products: Product[];
-  loading: boolean;
   search: string;
   category?: Category;
   budget?: number; // chosen on the first page
@@ -28,7 +27,7 @@ interface Props {
   onToggleCompare: (product: Product) => void;
 }
 
-export default function Shop({ products, loading, search, category, budget, savedIds, onToggleSave, onAdd, compareIds, onToggleCompare }: Props) {
+export default function Shop({ products, search, category, budget, savedIds, onToggleSave, onAdd, compareIds, onToggleCompare }: Props) {
   const [filters, setFilters] = useState<FilterState>({ ...NO_FILTERS, budget: budget ?? null });
   const [sort, setSort] = useState<Sort>('featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -88,7 +87,7 @@ export default function Shop({ products, loading, search, category, budget, save
 
   return (
     <>
-    {showFinder && !loading && <BudgetFinder products={products} />}
+    {showFinder && <BudgetFinder products={products} />}
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -96,7 +95,7 @@ export default function Shop({ products, loading, search, category, budget, save
             {title}
           </Title>
           <p className="mt-1 text-sm text-muted" aria-live="polite">
-            {loading ? 'Loading products' : `${cards.length} ${cards.length === 1 ? 'product' : 'products'}`}
+            {cards.length} {cards.length === 1 ? 'product' : 'products'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -146,13 +145,7 @@ export default function Shop({ products, loading, search, category, budget, save
         </aside>
 
         <section className="min-w-0 flex-1" aria-label="Products">
-          {loading ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {Array.from({ length: 8 }, (_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : shown.length === 0 ? (
+          {shown.length === 0 ? (
             <EmptyState icon={<SearchX size={22} />} title="No products match">
               <p>Try a different search word or remove some filters.</p>
               {active && (

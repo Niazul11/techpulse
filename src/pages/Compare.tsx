@@ -8,12 +8,11 @@ import { button, EmptyState, Price, ProductImage, StockNote } from '../component
 
 interface Props {
   products: Product[];
-  loading: boolean;
   onRemove: (id: string) => void;
   onAdd: (p: Product) => void;
 }
 
-export default function Compare({ products, loading, onRemove, onAdd }: Props) {
+export default function Compare({ products, onRemove, onAdd }: Props) {
   const [onlyDifferent, setOnlyDifferent] = useState(false);
   const cheapest = Math.min(...products.map((p) => p.price));
 
@@ -39,16 +38,12 @@ export default function Compare({ products, loading, onRemove, onAdd }: Props) {
 
       {products.length < 2 ? (
         <div className="mt-6">
-          {loading ? (
-            <p className="text-muted">Loading products</p>
-          ) : (
-            <EmptyState icon={<Columns2 size={22} />} title="Choose two or three products first">
-              <p>Press “Compare” on the products you cannot decide between.</p>
-              <a href={links.shop} className={`${button.primary} mt-4`} data-plain>
-                Browse products
-              </a>
-            </EmptyState>
-          )}
+          <EmptyState icon={<Columns2 size={22} />} title="Choose two or three products first">
+            <p>Press “Compare” on the products you cannot decide between.</p>
+            <a href={links.shop} className={`${button.primary} mt-4`} data-plain>
+              Browse products
+            </a>
+          </EmptyState>
         </div>
       ) : (
         <div className="mt-6 relative overflow-x-auto rounded-xl border border-line bg-surface">

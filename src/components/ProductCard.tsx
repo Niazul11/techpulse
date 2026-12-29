@@ -73,15 +73,3 @@ export default function ProductCard({ product, versions = 1, saved, onToggleSave
     </article>
   );
 }
-
-export function ProductCardSkeleton() {
-  return (
-    <div className="rounded-2xl border border-line bg-surface p-3" aria-hidden>
-      <div className="skeleton aspect-square rounded-xl bg-sunken" />
-      <div className="skeleton mt-3 h-3 w-1/3 rounded bg-sunken" />
-      <div className="skeleton mt-2 h-4 w-4/5 rounded bg-sunken" />
-      <div className="skeleton mt-5 h-5 w-2/5 rounded bg-sunken" />
-      <div className="skeleton mt-3 h-10 rounded-lg bg-sunken" />
-    </div>
-  );
-}

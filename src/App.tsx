@@ -9,6 +9,7 @@ import { modelName, onePerModel, versionsOf } from './lib/versions';
 import { flyToCart } from './lib/motion';
 import { MAX_COMPARE, useCompareList, useRecentlyViewed } from './lib/remember';
 import { nearestInPrice } from './lib/specs';
+import { firstList, rememberList } from './lib/first-list';
 import { loadProducts, loadWishlist, setWishlisted } from './lib/store';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -34,8 +35,8 @@ export default function App() {
   const { add, refresh } = useCart();
   const toast = useToast();
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(firstList);
+  const [current, setCurrent] = useState(false); // true once the prices and stock come from the server
   const [loadError, setLoadError] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -51,13 +52,14 @@ export default function App() {
   const reloadProducts = () =>
     loadProducts().then((list) => {
       setProducts(list);
+      setCurrent(true);
+      setLoadError('');
+      rememberList(list);
       if (refresh(list)) toast('Prices or stock changed, so your cart was updated');
     });
 
   useEffect(() => {
-    reloadProducts()
-      .catch(() => setLoadError('Products could not be loaded. Check your connection and refresh the page.'))
-      .finally(() => setLoading(false));
+    reloadProducts().catch(() => setLoadError('Prices and stock could not be checked. Check your connection and refresh the page.'));
   }, []);
 
   // The wishlist belongs to the signed-in customer.
@@ -104,9 +106,9 @@ export default function App() {
   const byId = (ids: string[]) => ids.map((id) => products.find((p) => p.id === id)).filter((p) => p !== undefined);
   const compared = byId(compareIds);
   const recent = byId(recentIds);
-  const current = route.name === 'product' ? products.find((p) => p.id === route.id) : undefined;
-  const versions = current ? versionsOf(current, products) : [];
-  const related = current ? nearestInPrice(current, onePerModel(products.filter((p) => p.category === current.category && modelName(p) !== modelName(current)))).slice(0, 4) : [];
+  const opened = route.name === 'product' ? products.find((p) => p.id === route.id) : undefined;
+  const versions = opened ? versionsOf(opened, products) : [];
+  const related = opened ? nearestInPrice(opened, onePerModel(products.filter((p) => p.category === opened.category && modelName(p) !== modelName(opened)))).slice(0, 4) : [];
   const saved = products.filter((p) => savedIds.includes(p.id));
 
   return (
@@ -136,7 +138,6 @@ export default function App() {
         {route.name === 'shop' && (
           <Shop
             products={products}
-            loading={loading}
             search={route.search ?? ''}
             category={route.category}
             budget={route.budget}
@@ -149,7 +150,7 @@ export default function App() {
         )}
 
         {route.name === 'product' && (
-          <ProductPage key={route.id} product={current} loading={loading} versions={versions} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} compareIds={compareIds} onToggleCompare={toggleCompare} />
+          <ProductPage key={route.id} product={opened} loading={!opened && !current && !loadError} versions={versions} related={related} savedIds={savedIds} onToggleSave={toggleSave} onAdd={addToCart} compareIds={compareIds} onToggleCompare={toggleCompare} />
         )}
 
         {route.name === 'wishlist' && (
@@ -182,16 +183,16 @@ export default function App() {
 
         {route.name === 'orders' && <Orders onSignIn={() => setAuthOpen(true)} onCancelled={reloadProducts} />}
         {route.name === 'compare' && (
-          <Compare products={compared} loading={loading} onRemove={(id) => setCompareIds(compareIds.filter((x) => x !== id))} onAdd={addToCart} />
+          <Compare products={compared} onRemove={(id) => setCompareIds(compareIds.filter((x) => x !== id))} onAdd={addToCart} />
         )}
-        {(route.name === 'shop' || route.name === 'product') && !loading && <RecentlyViewed products={recent} />}
+        {(route.name === 'shop' || route.name === 'product') && <RecentlyViewed products={recent} />}
 
         {route.name === 'owner' &&
           (user?.role === 'owner' ? (
             <>
               {route.page === 'today' && <Today />}
               {route.page === 'orders' && <OrderBoard search={orderSearch} onStockChange={reloadProducts} />}
-              {route.page === 'products' && <Stock products={products} loading={loading} onChange={reloadProducts} />}
+              {route.page === 'products' && <Stock products={current ? products : []} loading={!current} onChange={reloadProducts} />}
             </>
           ) : (
             !checking && (
